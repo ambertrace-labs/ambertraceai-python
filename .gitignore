@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+.pytest_cache/
+.mypy_cache/
+
+# Editor / local tooling
+.idea/
+uv.lock
+.venv/
+*.egg-info/
+__pycache__/
+
+# runtime-generated example data
+examples/data/
