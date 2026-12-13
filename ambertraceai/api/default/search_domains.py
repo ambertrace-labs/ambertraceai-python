@@ -102,11 +102,11 @@ def sync_detailed(
 ) -> Response[DomainSearchOut | list[ValidationErrorModel]]:
     """Search domains (typeahead)
 
-     Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one SQL
-    page at a time (never the whole collection). Optional q (case-insensitive substring of name or
-    description) and status (comma-separated); limit (default 20, max 100) / offset.
-    with_entity_count=true adds entity_count per row; min_entity_count=N keeps only domains with at
-    least N ontology entities (e.g. 1 = can build a platform). pagination.total is the true match count.
+     Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one page at
+    a time (never the whole collection). Optional q (case-insensitive substring of name or description)
+    and status (comma-separated); limit (default 20, max 100) / offset. with_entity_count=true adds
+    entity_count per row; min_entity_count=N keeps only domains with at least N ontology entities (e.g.
+    1 = can build a platform). pagination.total is the true match count.
 
     Args:
         q (None | str | Unset): Case-insensitive substring match on domain name or description.
@@ -154,11 +154,11 @@ def sync(
 ) -> DomainSearchOut | list[ValidationErrorModel] | None:
     """Search domains (typeahead)
 
-     Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one SQL
-    page at a time (never the whole collection). Optional q (case-insensitive substring of name or
-    description) and status (comma-separated); limit (default 20, max 100) / offset.
-    with_entity_count=true adds entity_count per row; min_entity_count=N keeps only domains with at
-    least N ontology entities (e.g. 1 = can build a platform). pagination.total is the true match count.
+     Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one page at
+    a time (never the whole collection). Optional q (case-insensitive substring of name or description)
+    and status (comma-separated); limit (default 20, max 100) / offset. with_entity_count=true adds
+    entity_count per row; min_entity_count=N keeps only domains with at least N ontology entities (e.g.
+    1 = can build a platform). pagination.total is the true match count.
 
     Args:
         q (None | str | Unset): Case-insensitive substring match on domain name or description.
@@ -201,11 +201,11 @@ async def asyncio_detailed(
 ) -> Response[DomainSearchOut | list[ValidationErrorModel]]:
     """Search domains (typeahead)
 
-     Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one SQL
-    page at a time (never the whole collection). Optional q (case-insensitive substring of name or
-    description) and status (comma-separated); limit (default 20, max 100) / offset.
-    with_entity_count=true adds entity_count per row; min_entity_count=N keeps only domains with at
-    least N ontology entities (e.g. 1 = can build a platform). pagination.total is the true match count.
+     Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one page at
+    a time (never the whole collection). Optional q (case-insensitive substring of name or description)
+    and status (comma-separated); limit (default 20, max 100) / offset. with_entity_count=true adds
+    entity_count per row; min_entity_count=N keeps only domains with at least N ontology entities (e.g.
+    1 = can build a platform). pagination.total is the true match count.
 
     Args:
         q (None | str | Unset): Case-insensitive substring match on domain name or description.
@@ -251,11 +251,11 @@ async def asyncio(
 ) -> DomainSearchOut | list[ValidationErrorModel] | None:
     """Search domains (typeahead)
 
-     Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one SQL
-    page at a time (never the whole collection). Optional q (case-insensitive substring of name or
-    description) and status (comma-separated); limit (default 20, max 100) / offset.
-    with_entity_count=true adds entity_count per row; min_entity_count=N keeps only domains with at
-    least N ontology entities (e.g. 1 = can build a platform). pagination.total is the true match count.
+     Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one page at
+    a time (never the whole collection). Optional q (case-insensitive substring of name or description)
+    and status (comma-separated); limit (default 20, max 100) / offset. with_entity_count=true adds
+    entity_count per row; min_entity_count=N keeps only domains with at least N ontology entities (e.g.
+    1 = can build a platform). pagination.total is the true match count.
 
     Args:
         q (None | str | Unset): Case-insensitive substring match on domain name or description.

@@ -17,7 +17,7 @@ class FactWithConfidence:
     sensor readings, model outputs, or human assessments.  The ``confidence``
     is gated independently per fact by the platform's verified τ threshold
     (``verified_min_confidence``).  If ANY supplied fact has
-    ``confidence < τ``, the whole decision is refused (fail-closed).
+    ``confidence < τ``, the whole decision is refused.
 
     The carried confidence value is ALSO surfaced into the certified EDB as a
     companion ground atom ``_aria_confidence__{field}`` (float [0, 1]) so that

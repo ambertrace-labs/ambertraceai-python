@@ -35,7 +35,7 @@ class PlatformUpdateRequest:
                 textured scored determinations (verified profile only). See the same field on the build request for the shape
                 and semantics — a server-computed calibrated probability for a judgment predicate, admitted as a confidence-
                 carrying fact subject to τ; at or above τ it can support a permit, otherwise the request routes to escalate
-                (deductive-first, fail-closed).
+                (deductive-first).
             team_id (int | None | Unset): Required when visibility='team'; the caller must be a member.
             verified_min_confidence (float | None | Unset): Update the certified-fact confidence threshold τ in [0,1].
             verified_profile (bool | None | Unset): Enable/disable the verified profile on an existing platform. Enabling

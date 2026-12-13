@@ -30,7 +30,8 @@ class PlatformStatusOut:
             builds as a Q&A platform); null otherwise.
         decision_table_warnings (list[PlatformStatusOutDecisionTableWarningsItem] | Unset): Advisory consistency
             findings (C1, C3, C4, C6; C4 first) recorded when the platform was built; each names the value / sentence /
-            field / row.
+            field / row. kind 'ambiguous_otherwise' (non-blocking; with case, sentence, interpretation, rephrase) flags a
+            description sentence whose default the gate had to interpret and suggests a rephrase.
         version (int | Unset):  Default: 1.
     """
 

@@ -78,15 +78,13 @@ def sync_detailed(
     """Derive an arithmetic column
 
      Computes ONE new column as a fixed binary arithmetic expression over TWO existing columns
-    (subtract/add/multiply/divide) and materialises it into the dataset file + schema_info -- the
-    derived column then resolves as create_config(target_field=...) AND is auto-included as a driver-
-    discovery candidate, with no other API/prediction-pipeline change. Synchronous (pure CPU, no
-    network): returns 200 with the updated dataset immediately, no polling. NaN propagates when either
-    operand is missing for a row (never filled -- fail-closed); divide-by-zero yields NaN, never inf.
-    409 if new_column already exists; 422 if left/right is not an existing column. drop_source_columns
-    (default true) drops the two operand columns AFTER computing -- recommended when the derived column
-    is a forecast target, since leaving the legs in the panel makes them mechanically-perfect (and
-    therefore uninformative) drivers of their own derivation.
+    (subtract/add/multiply/divide) and adds it to the dataset -- the derived column can be used as
+    create_config(target_field=...) and as a driver candidate. Synchronous: returns 200 with the updated
+    dataset immediately, no polling. NaN propagates when either operand is missing for a row (never
+    filled); divide-by-zero yields NaN, never inf. 409 if new_column already exists; 422 if left/right
+    is not an existing column. drop_source_columns (default true) drops the two operand columns AFTER
+    computing -- recommended when the derived column is a forecast target, since leaving the legs in the
+    panel makes them mechanically-perfect (and therefore uninformative) drivers of their own derivation.
 
     Args:
         id (int): Resource ID
@@ -126,15 +124,13 @@ def sync(
     """Derive an arithmetic column
 
      Computes ONE new column as a fixed binary arithmetic expression over TWO existing columns
-    (subtract/add/multiply/divide) and materialises it into the dataset file + schema_info -- the
-    derived column then resolves as create_config(target_field=...) AND is auto-included as a driver-
-    discovery candidate, with no other API/prediction-pipeline change. Synchronous (pure CPU, no
-    network): returns 200 with the updated dataset immediately, no polling. NaN propagates when either
-    operand is missing for a row (never filled -- fail-closed); divide-by-zero yields NaN, never inf.
-    409 if new_column already exists; 422 if left/right is not an existing column. drop_source_columns
-    (default true) drops the two operand columns AFTER computing -- recommended when the derived column
-    is a forecast target, since leaving the legs in the panel makes them mechanically-perfect (and
-    therefore uninformative) drivers of their own derivation.
+    (subtract/add/multiply/divide) and adds it to the dataset -- the derived column can be used as
+    create_config(target_field=...) and as a driver candidate. Synchronous: returns 200 with the updated
+    dataset immediately, no polling. NaN propagates when either operand is missing for a row (never
+    filled); divide-by-zero yields NaN, never inf. 409 if new_column already exists; 422 if left/right
+    is not an existing column. drop_source_columns (default true) drops the two operand columns AFTER
+    computing -- recommended when the derived column is a forecast target, since leaving the legs in the
+    panel makes them mechanically-perfect (and therefore uninformative) drivers of their own derivation.
 
     Args:
         id (int): Resource ID
@@ -169,15 +165,13 @@ async def asyncio_detailed(
     """Derive an arithmetic column
 
      Computes ONE new column as a fixed binary arithmetic expression over TWO existing columns
-    (subtract/add/multiply/divide) and materialises it into the dataset file + schema_info -- the
-    derived column then resolves as create_config(target_field=...) AND is auto-included as a driver-
-    discovery candidate, with no other API/prediction-pipeline change. Synchronous (pure CPU, no
-    network): returns 200 with the updated dataset immediately, no polling. NaN propagates when either
-    operand is missing for a row (never filled -- fail-closed); divide-by-zero yields NaN, never inf.
-    409 if new_column already exists; 422 if left/right is not an existing column. drop_source_columns
-    (default true) drops the two operand columns AFTER computing -- recommended when the derived column
-    is a forecast target, since leaving the legs in the panel makes them mechanically-perfect (and
-    therefore uninformative) drivers of their own derivation.
+    (subtract/add/multiply/divide) and adds it to the dataset -- the derived column can be used as
+    create_config(target_field=...) and as a driver candidate. Synchronous: returns 200 with the updated
+    dataset immediately, no polling. NaN propagates when either operand is missing for a row (never
+    filled); divide-by-zero yields NaN, never inf. 409 if new_column already exists; 422 if left/right
+    is not an existing column. drop_source_columns (default true) drops the two operand columns AFTER
+    computing -- recommended when the derived column is a forecast target, since leaving the legs in the
+    panel makes them mechanically-perfect (and therefore uninformative) drivers of their own derivation.
 
     Args:
         id (int): Resource ID
@@ -215,15 +209,13 @@ async def asyncio(
     """Derive an arithmetic column
 
      Computes ONE new column as a fixed binary arithmetic expression over TWO existing columns
-    (subtract/add/multiply/divide) and materialises it into the dataset file + schema_info -- the
-    derived column then resolves as create_config(target_field=...) AND is auto-included as a driver-
-    discovery candidate, with no other API/prediction-pipeline change. Synchronous (pure CPU, no
-    network): returns 200 with the updated dataset immediately, no polling. NaN propagates when either
-    operand is missing for a row (never filled -- fail-closed); divide-by-zero yields NaN, never inf.
-    409 if new_column already exists; 422 if left/right is not an existing column. drop_source_columns
-    (default true) drops the two operand columns AFTER computing -- recommended when the derived column
-    is a forecast target, since leaving the legs in the panel makes them mechanically-perfect (and
-    therefore uninformative) drivers of their own derivation.
+    (subtract/add/multiply/divide) and adds it to the dataset -- the derived column can be used as
+    create_config(target_field=...) and as a driver candidate. Synchronous: returns 200 with the updated
+    dataset immediately, no polling. NaN propagates when either operand is missing for a row (never
+    filled); divide-by-zero yields NaN, never inf. 409 if new_column already exists; 422 if left/right
+    is not an existing column. drop_source_columns (default true) drops the two operand columns AFTER
+    computing -- recommended when the derived column is a forecast target, since leaving the legs in the
+    panel makes them mechanically-perfect (and therefore uninformative) drivers of their own derivation.
 
     Args:
         id (int): Resource ID

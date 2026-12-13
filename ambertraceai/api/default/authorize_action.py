@@ -72,11 +72,11 @@ def sync_detailed(
     r"""Authorize an agent tool-call against the verified policy
 
      Proof-carrying gate. Maps the action's args + context to the certified facts the policy reasons
-    over, returning a certified permit/deny verdict with its machine-checked proof. Fail-closed: a
+    over, returning a certified permit/deny verdict with its machine-checked proof. Deny-on-failure: a
     rejected fact, proof-check failure, or unavailable engine yields no permit.
 
     The verdict carries a `status` — `decided` (a decision-table row decided), `indeterminate` (a
-    REQUIRED input was missing/underivable — fail-closed, NOT a denial; the remedy is to supply the
+    REQUIRED input was missing/underivable — no permit, but NOT a denial; the remedy is to supply the
     named field) or `unavailable` (the verified reasoning engine is temporarily down) — and an `outcome`
     narrowed to `permit` | `deny` | null: `permit` iff the deciding row `permits`, null when nothing was
     decided. `decision` is the deciding row's label and `permitted` is `outcome == \"permit\"`. For
@@ -122,11 +122,11 @@ def sync(
     r"""Authorize an agent tool-call against the verified policy
 
      Proof-carrying gate. Maps the action's args + context to the certified facts the policy reasons
-    over, returning a certified permit/deny verdict with its machine-checked proof. Fail-closed: a
+    over, returning a certified permit/deny verdict with its machine-checked proof. Deny-on-failure: a
     rejected fact, proof-check failure, or unavailable engine yields no permit.
 
     The verdict carries a `status` — `decided` (a decision-table row decided), `indeterminate` (a
-    REQUIRED input was missing/underivable — fail-closed, NOT a denial; the remedy is to supply the
+    REQUIRED input was missing/underivable — no permit, but NOT a denial; the remedy is to supply the
     named field) or `unavailable` (the verified reasoning engine is temporarily down) — and an `outcome`
     narrowed to `permit` | `deny` | null: `permit` iff the deciding row `permits`, null when nothing was
     decided. `decision` is the deciding row's label and `permitted` is `outcome == \"permit\"`. For
@@ -167,11 +167,11 @@ async def asyncio_detailed(
     r"""Authorize an agent tool-call against the verified policy
 
      Proof-carrying gate. Maps the action's args + context to the certified facts the policy reasons
-    over, returning a certified permit/deny verdict with its machine-checked proof. Fail-closed: a
+    over, returning a certified permit/deny verdict with its machine-checked proof. Deny-on-failure: a
     rejected fact, proof-check failure, or unavailable engine yields no permit.
 
     The verdict carries a `status` — `decided` (a decision-table row decided), `indeterminate` (a
-    REQUIRED input was missing/underivable — fail-closed, NOT a denial; the remedy is to supply the
+    REQUIRED input was missing/underivable — no permit, but NOT a denial; the remedy is to supply the
     named field) or `unavailable` (the verified reasoning engine is temporarily down) — and an `outcome`
     narrowed to `permit` | `deny` | null: `permit` iff the deciding row `permits`, null when nothing was
     decided. `decision` is the deciding row's label and `permitted` is `outcome == \"permit\"`. For
@@ -215,11 +215,11 @@ async def asyncio(
     r"""Authorize an agent tool-call against the verified policy
 
      Proof-carrying gate. Maps the action's args + context to the certified facts the policy reasons
-    over, returning a certified permit/deny verdict with its machine-checked proof. Fail-closed: a
+    over, returning a certified permit/deny verdict with its machine-checked proof. Deny-on-failure: a
     rejected fact, proof-check failure, or unavailable engine yields no permit.
 
     The verdict carries a `status` — `decided` (a decision-table row decided), `indeterminate` (a
-    REQUIRED input was missing/underivable — fail-closed, NOT a denial; the remedy is to supply the
+    REQUIRED input was missing/underivable — no permit, but NOT a denial; the remedy is to supply the
     named field) or `unavailable` (the verified reasoning engine is temporarily down) — and an `outcome`
     narrowed to `permit` | `deny` | null: `permit` iff the deciding row `permits`, null when nothing was
     decided. `decision` is the deciding row's label and `permitted` is `outcome == \"permit\"`. For

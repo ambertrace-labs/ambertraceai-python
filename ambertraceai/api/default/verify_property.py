@@ -83,15 +83,14 @@ def sync_detailed(
     the declared domain sizes) OR a certified counterexample (result=VIOLATED, certified=\"witness\", a
     `witness` member that is independently re-certified through the trusted kernel) OR an explicit
     result=ABSTAIN (space above your `bound` or the platform ceiling, time budget exceeded, unsupported
-    request) -- never a silent partial pass. result, certified, proof_checked, proof_summary and search
-    are computed from ONE source, the proven searchcheck binary's decision.
+    request) -- never a silent partial pass.
 
-    ASYNC: the search can run external checker processes for tens of seconds, so this starts a
-    background job and returns 202 with a job_id -- poll GET /api/v1/jobs/{job_id} (every 5s) until
-    status=completed; the completed job `result` is the verdict object {result, witness, proof_checked,
-    proof_summary, search, certified, reason?, witness_index?, witness_recertification?}. A failed job
-    (status=failed) is an infrastructure error, never a verdict. The SDK method
-    platforms.verify_property does the polling and returns the verdict as one blocking call.
+    ASYNC: the search can take tens of seconds, so this starts a background job and returns 202 with a
+    job_id -- poll GET /api/v1/jobs/{job_id} (every 5s) until status=completed; the completed job
+    `result` is the verdict object {result, witness, proof_checked, proof_summary, search, certified,
+    reason?, witness_index?, witness_recertification?}. A failed job (status=failed) is an
+    infrastructure error, never a verdict. The SDK method platforms.verify_property does the polling and
+    returns the verdict as one blocking call.
 
     Property library: `strategy_proof` (no agent can profit from misreporting) over the mechanism
     library plurality / majority / vickrey / first_price, declared in `space` (see VerifyPropertySpace);
@@ -105,8 +104,6 @@ def sync_detailed(
     `nash_equilibrium`, `dominant_strategy`, `best_response`, `pareto_optimal` / `pareto_dominated` -- a
     VIOLATED witness carries every player's payoff at the claimed and the deviating / dominating
     profile, re-certified through the trusted kernel; a game above `bound` or the ceiling is an ABSTAIN.
-    The platform scopes access, audit and config (`lean_checker_mode`, a lowered
-    `certified_search_max_space`); a mechanism is declared in the request.
 
     Capability gating: requires the \"query\" capability (see GET /api/v1/capabilities). Returns 403
     capability_disabled when the capability is not enabled for the org.
@@ -149,15 +146,14 @@ def sync(
     the declared domain sizes) OR a certified counterexample (result=VIOLATED, certified=\"witness\", a
     `witness` member that is independently re-certified through the trusted kernel) OR an explicit
     result=ABSTAIN (space above your `bound` or the platform ceiling, time budget exceeded, unsupported
-    request) -- never a silent partial pass. result, certified, proof_checked, proof_summary and search
-    are computed from ONE source, the proven searchcheck binary's decision.
+    request) -- never a silent partial pass.
 
-    ASYNC: the search can run external checker processes for tens of seconds, so this starts a
-    background job and returns 202 with a job_id -- poll GET /api/v1/jobs/{job_id} (every 5s) until
-    status=completed; the completed job `result` is the verdict object {result, witness, proof_checked,
-    proof_summary, search, certified, reason?, witness_index?, witness_recertification?}. A failed job
-    (status=failed) is an infrastructure error, never a verdict. The SDK method
-    platforms.verify_property does the polling and returns the verdict as one blocking call.
+    ASYNC: the search can take tens of seconds, so this starts a background job and returns 202 with a
+    job_id -- poll GET /api/v1/jobs/{job_id} (every 5s) until status=completed; the completed job
+    `result` is the verdict object {result, witness, proof_checked, proof_summary, search, certified,
+    reason?, witness_index?, witness_recertification?}. A failed job (status=failed) is an
+    infrastructure error, never a verdict. The SDK method platforms.verify_property does the polling and
+    returns the verdict as one blocking call.
 
     Property library: `strategy_proof` (no agent can profit from misreporting) over the mechanism
     library plurality / majority / vickrey / first_price, declared in `space` (see VerifyPropertySpace);
@@ -171,8 +167,6 @@ def sync(
     `nash_equilibrium`, `dominant_strategy`, `best_response`, `pareto_optimal` / `pareto_dominated` -- a
     VIOLATED witness carries every player's payoff at the claimed and the deviating / dominating
     profile, re-certified through the trusted kernel; a game above `bound` or the ceiling is an ABSTAIN.
-    The platform scopes access, audit and config (`lean_checker_mode`, a lowered
-    `certified_search_max_space`); a mechanism is declared in the request.
 
     Capability gating: requires the \"query\" capability (see GET /api/v1/capabilities). Returns 403
     capability_disabled when the capability is not enabled for the org.
@@ -210,15 +204,14 @@ async def asyncio_detailed(
     the declared domain sizes) OR a certified counterexample (result=VIOLATED, certified=\"witness\", a
     `witness` member that is independently re-certified through the trusted kernel) OR an explicit
     result=ABSTAIN (space above your `bound` or the platform ceiling, time budget exceeded, unsupported
-    request) -- never a silent partial pass. result, certified, proof_checked, proof_summary and search
-    are computed from ONE source, the proven searchcheck binary's decision.
+    request) -- never a silent partial pass.
 
-    ASYNC: the search can run external checker processes for tens of seconds, so this starts a
-    background job and returns 202 with a job_id -- poll GET /api/v1/jobs/{job_id} (every 5s) until
-    status=completed; the completed job `result` is the verdict object {result, witness, proof_checked,
-    proof_summary, search, certified, reason?, witness_index?, witness_recertification?}. A failed job
-    (status=failed) is an infrastructure error, never a verdict. The SDK method
-    platforms.verify_property does the polling and returns the verdict as one blocking call.
+    ASYNC: the search can take tens of seconds, so this starts a background job and returns 202 with a
+    job_id -- poll GET /api/v1/jobs/{job_id} (every 5s) until status=completed; the completed job
+    `result` is the verdict object {result, witness, proof_checked, proof_summary, search, certified,
+    reason?, witness_index?, witness_recertification?}. A failed job (status=failed) is an
+    infrastructure error, never a verdict. The SDK method platforms.verify_property does the polling and
+    returns the verdict as one blocking call.
 
     Property library: `strategy_proof` (no agent can profit from misreporting) over the mechanism
     library plurality / majority / vickrey / first_price, declared in `space` (see VerifyPropertySpace);
@@ -232,8 +225,6 @@ async def asyncio_detailed(
     `nash_equilibrium`, `dominant_strategy`, `best_response`, `pareto_optimal` / `pareto_dominated` -- a
     VIOLATED witness carries every player's payoff at the claimed and the deviating / dominating
     profile, re-certified through the trusted kernel; a game above `bound` or the ceiling is an ABSTAIN.
-    The platform scopes access, audit and config (`lean_checker_mode`, a lowered
-    `certified_search_max_space`); a mechanism is declared in the request.
 
     Capability gating: requires the \"query\" capability (see GET /api/v1/capabilities). Returns 403
     capability_disabled when the capability is not enabled for the org.
@@ -274,15 +265,14 @@ async def asyncio(
     the declared domain sizes) OR a certified counterexample (result=VIOLATED, certified=\"witness\", a
     `witness` member that is independently re-certified through the trusted kernel) OR an explicit
     result=ABSTAIN (space above your `bound` or the platform ceiling, time budget exceeded, unsupported
-    request) -- never a silent partial pass. result, certified, proof_checked, proof_summary and search
-    are computed from ONE source, the proven searchcheck binary's decision.
+    request) -- never a silent partial pass.
 
-    ASYNC: the search can run external checker processes for tens of seconds, so this starts a
-    background job and returns 202 with a job_id -- poll GET /api/v1/jobs/{job_id} (every 5s) until
-    status=completed; the completed job `result` is the verdict object {result, witness, proof_checked,
-    proof_summary, search, certified, reason?, witness_index?, witness_recertification?}. A failed job
-    (status=failed) is an infrastructure error, never a verdict. The SDK method
-    platforms.verify_property does the polling and returns the verdict as one blocking call.
+    ASYNC: the search can take tens of seconds, so this starts a background job and returns 202 with a
+    job_id -- poll GET /api/v1/jobs/{job_id} (every 5s) until status=completed; the completed job
+    `result` is the verdict object {result, witness, proof_checked, proof_summary, search, certified,
+    reason?, witness_index?, witness_recertification?}. A failed job (status=failed) is an
+    infrastructure error, never a verdict. The SDK method platforms.verify_property does the polling and
+    returns the verdict as one blocking call.
 
     Property library: `strategy_proof` (no agent can profit from misreporting) over the mechanism
     library plurality / majority / vickrey / first_price, declared in `space` (see VerifyPropertySpace);
@@ -296,8 +286,6 @@ async def asyncio(
     `nash_equilibrium`, `dominant_strategy`, `best_response`, `pareto_optimal` / `pareto_dominated` -- a
     VIOLATED witness carries every player's payoff at the claimed and the deviating / dominating
     profile, re-certified through the trusted kernel; a game above `bound` or the ceiling is an ABSTAIN.
-    The platform scopes access, audit and config (`lean_checker_mode`, a lowered
-    `certified_search_max_space`); a mechanism is declared in the request.
 
     Capability gating: requires the \"query\" capability (see GET /api/v1/capabilities). Returns 403
     capability_disabled when the capability is not enabled for the org.

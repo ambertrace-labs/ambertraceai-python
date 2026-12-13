@@ -46,9 +46,8 @@ class DatasetFetchMultiRequest:
             default threshold (3 cadence periods).
         require_coverage (None | RequireCoverage | Unset): Coverage filter applied on the raw outer-joined frame, after
             on_stale and before on_missing. Drops AUXILIARY columns below the declared min_pct coverage; CORE columns are
-            never dropped. Dropped columns are recorded in schema_info['coverage_filter_dropped']. Fails closed (dataset
-            error) if every auxiliary column is dropped AND the surviving core-only panel has no usable (all-core-non-null)
-            rows.
+            never dropped. Dropped columns are recorded in schema_info['coverage_filter_dropped']. Sets the dataset to error
+            if every auxiliary column is dropped AND the surviving core-only panel has no usable (all-core-non-null) rows.
     """
 
     domain_id: int

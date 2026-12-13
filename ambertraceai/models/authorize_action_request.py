@@ -25,22 +25,22 @@ class AuthorizeActionRequest:
         action (ToolCall):
         context (AuthorizeActionRequestContextType0 | None | Unset): Optional contextual facts the policy reasons over
             (e.g. an external signal, a flag, a classifier output). Merged with args as candidate client_facts; args wins on
-            a key collision. A required-but-missing contextual fact yields a fail-closed deny. Each value may be a bare
-            scalar OR a ``{"value": <v>, "confidence": <c>}`` carrier for per-observation confidence.
+            a key collision. A required-but-missing contextual fact yields a deny. Each value may be a bare scalar OR a
+            ``{"value": <v>, "confidence": <c>}`` carrier for per-observation confidence.
         predictions (AuthorizeActionRequestPredictionsType0 | None | Unset): Optional VERIFIED-PREDICTION REFERENCES as
             a {role: {model_id, as_of}} map. Each role references a persisted PredictionRecord the PLATFORM produced+stored;
             the platform fetches the SCOPED (org+owner) trusted row and admits its certified fields to the decision EDB
             keyed `<role>.<field>` (`<role>.value`, `<role>.probability` only if certified, `<role>.fired.<signal>`). The
-            caller NEVER supplies the forecast value. FAIL-CLOSED: a missing / un-proof_checked / as_of-mismatched /
+            caller NEVER supplies the forecast value. Deny-on-failure: a missing / un-proof_checked / as_of-mismatched /
             uncertified-probability reference admits no fact, so a policy reading `<role>.<field>` cannot certify a permit
-            and the action is denied. Byte-identical when omitted.
+            and the action is denied.
         relations (AuthorizeActionRequestRelationsType0 | None | Unset): Optional caller-supplied multi-row SETS for a
             policy that reasons over a declared relation, scoped to this request — e.g. the approvals backing a distinct-
             actor quorum: {"approvals": [{"approver_id": "bob"}, {"approver_id": "carol"}]}. Each row is independently
             certified (declared column / in-domain / ground); the kernel COMPUTES the aggregate (e.g. distinct count) over
             the certified rows — a caller cannot self-attest a count, and duplicate rows fold to one distinct key. Keys
-            naming an undeclared relation are ignored. A relation NOT supplied here keeps its ledger/proposed-action-row
-            behaviour (byte-identical when omitted).
+            naming an undeclared relation are ignored. A relation NOT supplied here is taken from the ledger / proposed
+            action row.
     """
 
     action: ToolCall

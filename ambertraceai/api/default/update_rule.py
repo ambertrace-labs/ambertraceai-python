@@ -88,11 +88,10 @@ def sync_detailed(
     driven ontology §2.3): an unmappable reference is rejected with 400 (code schema_conflict) carrying
     a schema_reconciliation report, and the rule is left unchanged; if the new condition references
     fields but no dataset is attached, the request is rejected with 400 (code data_required). A patched
-    condition is STORED in its canonical nesting form (all/any and the {conditions, operator} dialect
-    are rewritten to and/or/not), so the condition that executes is the one the gates judged; the
-    response echoes the stored form. Deactivating a rule is always permitted. Returns 200 with the
-    updated rule (including its schema_reconciliation report when the condition changed); 404 if the
-    rule does not belong to the platform.
+    condition is stored in its canonical and/or/not form (all/any and the {conditions, operator} dialect
+    are rewritten); the response echoes the stored form. Deactivating a rule is always permitted.
+    Returns 200 with the updated rule (including its schema_reconciliation report when the condition
+    changed); 404 if the rule does not belong to the platform.
 
     Args:
         id (int): Platform ID
@@ -138,11 +137,10 @@ def sync(
     driven ontology §2.3): an unmappable reference is rejected with 400 (code schema_conflict) carrying
     a schema_reconciliation report, and the rule is left unchanged; if the new condition references
     fields but no dataset is attached, the request is rejected with 400 (code data_required). A patched
-    condition is STORED in its canonical nesting form (all/any and the {conditions, operator} dialect
-    are rewritten to and/or/not), so the condition that executes is the one the gates judged; the
-    response echoes the stored form. Deactivating a rule is always permitted. Returns 200 with the
-    updated rule (including its schema_reconciliation report when the condition changed); 404 if the
-    rule does not belong to the platform.
+    condition is stored in its canonical and/or/not form (all/any and the {conditions, operator} dialect
+    are rewritten); the response echoes the stored form. Deactivating a rule is always permitted.
+    Returns 200 with the updated rule (including its schema_reconciliation report when the condition
+    changed); 404 if the rule does not belong to the platform.
 
     Args:
         id (int): Platform ID
@@ -183,11 +181,10 @@ async def asyncio_detailed(
     driven ontology §2.3): an unmappable reference is rejected with 400 (code schema_conflict) carrying
     a schema_reconciliation report, and the rule is left unchanged; if the new condition references
     fields but no dataset is attached, the request is rejected with 400 (code data_required). A patched
-    condition is STORED in its canonical nesting form (all/any and the {conditions, operator} dialect
-    are rewritten to and/or/not), so the condition that executes is the one the gates judged; the
-    response echoes the stored form. Deactivating a rule is always permitted. Returns 200 with the
-    updated rule (including its schema_reconciliation report when the condition changed); 404 if the
-    rule does not belong to the platform.
+    condition is stored in its canonical and/or/not form (all/any and the {conditions, operator} dialect
+    are rewritten); the response echoes the stored form. Deactivating a rule is always permitted.
+    Returns 200 with the updated rule (including its schema_reconciliation report when the condition
+    changed); 404 if the rule does not belong to the platform.
 
     Args:
         id (int): Platform ID
@@ -231,11 +228,10 @@ async def asyncio(
     driven ontology §2.3): an unmappable reference is rejected with 400 (code schema_conflict) carrying
     a schema_reconciliation report, and the rule is left unchanged; if the new condition references
     fields but no dataset is attached, the request is rejected with 400 (code data_required). A patched
-    condition is STORED in its canonical nesting form (all/any and the {conditions, operator} dialect
-    are rewritten to and/or/not), so the condition that executes is the one the gates judged; the
-    response echoes the stored form. Deactivating a rule is always permitted. Returns 200 with the
-    updated rule (including its schema_reconciliation report when the condition changed); 404 if the
-    rule does not belong to the platform.
+    condition is stored in its canonical and/or/not form (all/any and the {conditions, operator} dialect
+    are rewritten); the response echoes the stored form. Deactivating a rule is always permitted.
+    Returns 200 with the updated rule (including its schema_reconciliation report when the condition
+    changed); 404 if the rule does not belong to the platform.
 
     Args:
         id (int): Platform ID

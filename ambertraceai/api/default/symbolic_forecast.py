@@ -71,17 +71,15 @@ def sync_detailed(
 ) -> Response[list[ValidationErrorModel]]:
     r"""Symbolic forecast with a proof-carrying WHY
 
-     Runs a STANDALONE, fully-transparent symbolic forecaster over the prediction config's dataset and
-    returns the forecast WITH its WHY: the ordered driver-rules that fired (over the dataset's real
-    features), each with its fitted contribution, band, and reliability. The forecast is returned as an
-    ordered list of driver explanations (the WHY). With verified=true the active-driver set is run
-    through the verified kernel — each driver is stamped proof_checked and a why_certification block is
-    attached. Magnitudes/bands are statistical (outside the proof). Preview capability, enabled per-
-    deployment; 404 when not enabled on your deployment. PRECONDITION to serve a platform: a prediction
-    config exists on the platform whose target_field is present and numeric in at least one
-    ready/ingested dataset. No training and no minimum row count is required — when too few rows or too
-    weak a signal yield no driver-rules, the response is an HONEST forecast: with the default
-    baseline_mode=neural the value is the model prediction, labelled by a confidence threshold
+     Returns a transparent symbolic forecast for the prediction config's dataset WITH its WHY: the
+    ordered driver-rules that fired (over the dataset's real features), each with its fitted
+    contribution, band, and reliability. With verified=true each driver is stamped proof_checked and a
+    why_certification block is attached. Magnitudes/bands are statistical (outside the proof). Preview
+    capability, enabled per-deployment; 404 when not enabled on your deployment. PRECONDITION to serve a
+    platform: a prediction config exists on the platform whose target_field is present and numeric in at
+    least one ready/ingested dataset. No training and no minimum row count is required — when too few
+    rows or too weak a signal yield no driver-rules, the response is an HONEST forecast: with the
+    default baseline_mode=neural the value is the model prediction, labelled by a confidence threshold
     (forecast_tier=neural_scored when confidence >= tau, neural_weak when below tau, with
     neural_confidence_tau emitted separately — the raw GBT prediction is always served, never replaced;
     no_forecast only when no model exists); with other anchors it is the baseline anchor
@@ -106,13 +104,9 @@ def sync_detailed(
         id (int): Resource ID
         body (SymbolicForecastRequest): Request body for the symbolic-forecast "why" endpoint.
 
-            Runs a STANDALONE, fully-transparent symbolic forecaster over the prediction
-            config's dataset: it returns an ordered list of driver explanations (the WHY)
-            over the dataset's REAL features, so the response carries an actionable
-            *why* (the ordered drivers + their fitted contributions + reliability),
-            not just a number. With ``verified=true`` the
-            active-driver set is run through the verified kernel and each driver is
-            stamped ``proof_checked``.
+            Returns the forecast with an ordered list of driver explanations (the WHY):
+            the drivers, their fitted contributions, and reliability. With
+            ``verified=true`` each driver is stamped ``proof_checked``.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -142,17 +136,15 @@ def sync(
 ) -> list[ValidationErrorModel] | None:
     r"""Symbolic forecast with a proof-carrying WHY
 
-     Runs a STANDALONE, fully-transparent symbolic forecaster over the prediction config's dataset and
-    returns the forecast WITH its WHY: the ordered driver-rules that fired (over the dataset's real
-    features), each with its fitted contribution, band, and reliability. The forecast is returned as an
-    ordered list of driver explanations (the WHY). With verified=true the active-driver set is run
-    through the verified kernel — each driver is stamped proof_checked and a why_certification block is
-    attached. Magnitudes/bands are statistical (outside the proof). Preview capability, enabled per-
-    deployment; 404 when not enabled on your deployment. PRECONDITION to serve a platform: a prediction
-    config exists on the platform whose target_field is present and numeric in at least one
-    ready/ingested dataset. No training and no minimum row count is required — when too few rows or too
-    weak a signal yield no driver-rules, the response is an HONEST forecast: with the default
-    baseline_mode=neural the value is the model prediction, labelled by a confidence threshold
+     Returns a transparent symbolic forecast for the prediction config's dataset WITH its WHY: the
+    ordered driver-rules that fired (over the dataset's real features), each with its fitted
+    contribution, band, and reliability. With verified=true each driver is stamped proof_checked and a
+    why_certification block is attached. Magnitudes/bands are statistical (outside the proof). Preview
+    capability, enabled per-deployment; 404 when not enabled on your deployment. PRECONDITION to serve a
+    platform: a prediction config exists on the platform whose target_field is present and numeric in at
+    least one ready/ingested dataset. No training and no minimum row count is required — when too few
+    rows or too weak a signal yield no driver-rules, the response is an HONEST forecast: with the
+    default baseline_mode=neural the value is the model prediction, labelled by a confidence threshold
     (forecast_tier=neural_scored when confidence >= tau, neural_weak when below tau, with
     neural_confidence_tau emitted separately — the raw GBT prediction is always served, never replaced;
     no_forecast only when no model exists); with other anchors it is the baseline anchor
@@ -177,13 +169,9 @@ def sync(
         id (int): Resource ID
         body (SymbolicForecastRequest): Request body for the symbolic-forecast "why" endpoint.
 
-            Runs a STANDALONE, fully-transparent symbolic forecaster over the prediction
-            config's dataset: it returns an ordered list of driver explanations (the WHY)
-            over the dataset's REAL features, so the response carries an actionable
-            *why* (the ordered drivers + their fitted contributions + reliability),
-            not just a number. With ``verified=true`` the
-            active-driver set is run through the verified kernel and each driver is
-            stamped ``proof_checked``.
+            Returns the forecast with an ordered list of driver explanations (the WHY):
+            the drivers, their fitted contributions, and reliability. With
+            ``verified=true`` each driver is stamped ``proof_checked``.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -208,17 +196,15 @@ async def asyncio_detailed(
 ) -> Response[list[ValidationErrorModel]]:
     r"""Symbolic forecast with a proof-carrying WHY
 
-     Runs a STANDALONE, fully-transparent symbolic forecaster over the prediction config's dataset and
-    returns the forecast WITH its WHY: the ordered driver-rules that fired (over the dataset's real
-    features), each with its fitted contribution, band, and reliability. The forecast is returned as an
-    ordered list of driver explanations (the WHY). With verified=true the active-driver set is run
-    through the verified kernel — each driver is stamped proof_checked and a why_certification block is
-    attached. Magnitudes/bands are statistical (outside the proof). Preview capability, enabled per-
-    deployment; 404 when not enabled on your deployment. PRECONDITION to serve a platform: a prediction
-    config exists on the platform whose target_field is present and numeric in at least one
-    ready/ingested dataset. No training and no minimum row count is required — when too few rows or too
-    weak a signal yield no driver-rules, the response is an HONEST forecast: with the default
-    baseline_mode=neural the value is the model prediction, labelled by a confidence threshold
+     Returns a transparent symbolic forecast for the prediction config's dataset WITH its WHY: the
+    ordered driver-rules that fired (over the dataset's real features), each with its fitted
+    contribution, band, and reliability. With verified=true each driver is stamped proof_checked and a
+    why_certification block is attached. Magnitudes/bands are statistical (outside the proof). Preview
+    capability, enabled per-deployment; 404 when not enabled on your deployment. PRECONDITION to serve a
+    platform: a prediction config exists on the platform whose target_field is present and numeric in at
+    least one ready/ingested dataset. No training and no minimum row count is required — when too few
+    rows or too weak a signal yield no driver-rules, the response is an HONEST forecast: with the
+    default baseline_mode=neural the value is the model prediction, labelled by a confidence threshold
     (forecast_tier=neural_scored when confidence >= tau, neural_weak when below tau, with
     neural_confidence_tau emitted separately — the raw GBT prediction is always served, never replaced;
     no_forecast only when no model exists); with other anchors it is the baseline anchor
@@ -243,13 +229,9 @@ async def asyncio_detailed(
         id (int): Resource ID
         body (SymbolicForecastRequest): Request body for the symbolic-forecast "why" endpoint.
 
-            Runs a STANDALONE, fully-transparent symbolic forecaster over the prediction
-            config's dataset: it returns an ordered list of driver explanations (the WHY)
-            over the dataset's REAL features, so the response carries an actionable
-            *why* (the ordered drivers + their fitted contributions + reliability),
-            not just a number. With ``verified=true`` the
-            active-driver set is run through the verified kernel and each driver is
-            stamped ``proof_checked``.
+            Returns the forecast with an ordered list of driver explanations (the WHY):
+            the drivers, their fitted contributions, and reliability. With
+            ``verified=true`` each driver is stamped ``proof_checked``.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -277,17 +259,15 @@ async def asyncio(
 ) -> list[ValidationErrorModel] | None:
     r"""Symbolic forecast with a proof-carrying WHY
 
-     Runs a STANDALONE, fully-transparent symbolic forecaster over the prediction config's dataset and
-    returns the forecast WITH its WHY: the ordered driver-rules that fired (over the dataset's real
-    features), each with its fitted contribution, band, and reliability. The forecast is returned as an
-    ordered list of driver explanations (the WHY). With verified=true the active-driver set is run
-    through the verified kernel — each driver is stamped proof_checked and a why_certification block is
-    attached. Magnitudes/bands are statistical (outside the proof). Preview capability, enabled per-
-    deployment; 404 when not enabled on your deployment. PRECONDITION to serve a platform: a prediction
-    config exists on the platform whose target_field is present and numeric in at least one
-    ready/ingested dataset. No training and no minimum row count is required — when too few rows or too
-    weak a signal yield no driver-rules, the response is an HONEST forecast: with the default
-    baseline_mode=neural the value is the model prediction, labelled by a confidence threshold
+     Returns a transparent symbolic forecast for the prediction config's dataset WITH its WHY: the
+    ordered driver-rules that fired (over the dataset's real features), each with its fitted
+    contribution, band, and reliability. With verified=true each driver is stamped proof_checked and a
+    why_certification block is attached. Magnitudes/bands are statistical (outside the proof). Preview
+    capability, enabled per-deployment; 404 when not enabled on your deployment. PRECONDITION to serve a
+    platform: a prediction config exists on the platform whose target_field is present and numeric in at
+    least one ready/ingested dataset. No training and no minimum row count is required — when too few
+    rows or too weak a signal yield no driver-rules, the response is an HONEST forecast: with the
+    default baseline_mode=neural the value is the model prediction, labelled by a confidence threshold
     (forecast_tier=neural_scored when confidence >= tau, neural_weak when below tau, with
     neural_confidence_tau emitted separately — the raw GBT prediction is always served, never replaced;
     no_forecast only when no model exists); with other anchors it is the baseline anchor
@@ -312,13 +292,9 @@ async def asyncio(
         id (int): Resource ID
         body (SymbolicForecastRequest): Request body for the symbolic-forecast "why" endpoint.
 
-            Runs a STANDALONE, fully-transparent symbolic forecaster over the prediction
-            config's dataset: it returns an ordered list of driver explanations (the WHY)
-            over the dataset's REAL features, so the response carries an actionable
-            *why* (the ordered drivers + their fitted contributions + reliability),
-            not just a number. With ``verified=true`` the
-            active-driver set is run through the verified kernel and each driver is
-            stamped ``proof_checked``.
+            Returns the forecast with an ordered list of driver explanations (the WHY):
+            the drivers, their fitted contributions, and reliability. With
+            ``verified=true`` each driver is stamped ``proof_checked``.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

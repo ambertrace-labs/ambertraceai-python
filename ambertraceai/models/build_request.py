@@ -44,21 +44,19 @@ class BuildRequest:
             an unsound ``proof_checked`` certificate. Default: False.
         require_confidence (bool | None | Unset): Verified profile only.  When ``true``, every client-supplied fact in
             ``query(..., facts={...})`` MUST be a ``FactWithConfidence`` carrier ``{"value": <v>, "confidence": <c>}``; a
-            bare scalar is REFUSED (fail-closed on absent confidence).  Each carried confidence is gated independently per
-            fact by ``verified_min_confidence`` (τ); if ANY fact is sub-τ the whole decision is refused.  The confidence
-            value is also emitted as a companion EDB atom ``_aria_confidence__{field}`` so rules can reason over observation
-            certainty.
+            bare scalar is REFUSED.  Each carried confidence is gated independently per fact by ``verified_min_confidence``
+            (τ); if ANY fact is sub-τ the whole decision is refused.  The confidence value is also emitted as a companion
+            EDB atom ``_aria_confidence__{field}`` so rules can reason over observation certainty.
         scored_determinations (BuildRequestScoredDeterminationsType0 | None | Unset): Verified profile only. Score an
             OPEN-TEXTURED predicate that bright-line rules cannot decide (e.g. compatibility, reasonableness, materiality,
-            good-faith). When enabled, at query time the platform's own language model is given the predicate's doctrine
-            plus the named request text fields and returns a calibrated probability that the predicate holds; that
-            probability is admitted as a confidence-carrying fact subject to τ (``verified_min_confidence``) — at or above τ
-            it can support a permit, below τ (or if the model abstains, is out of distribution, or disagrees with itself) it
-            admits no fact and the request routes to an escalate rule instead. The score is computed on the server from the
-            text (a caller cannot set it). Shape: ``{"enabled": bool, "determinations": [{"head": str, "question": str,
-            "doctrine": str, "situation_fields": {label: request_field}}]}``. Its guarantee is empirical (calibration-in-
-            regime + coherent input + fail-closed on out-of-distribution input) — weaker than the exact deductive proofs;
-            use it only where deduction is silent.
+            good-faith). When enabled, at query time the platform scores the predicate from the named request text fields
+            against the doctrine you supply; that probability is admitted as a confidence-carrying fact subject to τ
+            (``verified_min_confidence``) — at or above τ it can support a permit, below τ (or if the model abstains, is out
+            of distribution, or disagrees with itself) it admits no fact and the request routes to an escalate rule instead.
+            The score is computed on the server from the text (a caller cannot set it). Shape: ``{"enabled": bool,
+            "determinations": [{"head": str, "question": str, "doctrine": str, "situation_fields": {label:
+            request_field}}]}``. Its guarantee is empirical (calibration-in-regime + coherent input + refuses by default on
+            out-of-distribution input) — weaker than the exact deductive proofs; use it only where deduction is silent.
         team_id (int | None | Unset): Required when visibility='team'; the caller must be a member.
         verified_min_confidence (float | None | Unset): Verified profile only. τ — the certified-fact confidence
             threshold in [0,1]. Facts (from retrieval or extracted from the query text) below τ are rejected at the

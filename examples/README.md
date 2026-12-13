@@ -208,6 +208,15 @@ baseline. The value is the *explained fit and the readable drivers*, not a marke
 signal (on infrequent, freely-available macro series nobody beats a last-value baseline —
 `skill_vs_persistence` is honest context, never a pass/fail gate).
 
+### Job management
+
+Long-running work is a background job: list, cancel and re-trigger it, and poll it robustly.
+
+| Script | What it shows |
+|--------|---------------|
+| `84_job_management.py` | List in-flight jobs, cancel one, launch fresh with `force_new`, re-trigger |
+| `88_long_build_poll.py` | Long-build polling -- slim poll with live step/progress, retry on poll timeout, fetch the result once on completion |
+
 ### Predictions → Decision bridge
 
 Feed a verified **forecast** into a verified **decision** so the whole chain — *data →

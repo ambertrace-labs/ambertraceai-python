@@ -55,13 +55,13 @@ class QueryResponse:
             action, stratum}], facts}`` (verified platforms).
             * ``decision`` — the certified verdict ``{decision, deciding_rules: [{rule, reason}]}`` (decision platforms).
             ``rules[].required`` and the verified ``fired`` reconciliation are purely additive — they change no decision. On
-            any internal error the rules are left exactly as produced (fail-closed).
+            any internal error the rules are left exactly as produced.
         outcome (None | str | Unset): ``permit`` when the deciding row ``permits``, else ``deny``. ``null`` when
             ``status`` is ``abstain``, when the Decision Table is a ``partition`` (cells carry no permittedness), or when
             the platform has no decision layer. Mirrors ``outcome`` on ``authorize-action``.
         permitted (bool | None | Unset): ``outcome == "permit"``: ``True`` when the deciding row ``permits`` (the action
-            is within policy), ``False`` when it does not or when ``status`` is ``abstain`` (fail-closed). ``null`` for a
-            ``partition`` table and for platforms with no decision layer. Mirrors ``permitted`` on ``authorize-action``.
+            is within policy), ``False`` when it does not or when ``status`` is ``abstain``. ``null`` for a ``partition``
+            table and for platforms with no decision layer. Mirrors ``permitted`` on ``authorize-action``.
         proof_checked (bool | None | Unset): Verified profile only. ``True`` when the decision was independently re-
             derived and verified (the active rule set satisfies the platform's invariant manifest and the proof certificate
             is valid). ``null`` for non-verified platforms (no proof is generated). A verified query that cannot be
@@ -73,7 +73,7 @@ class QueryResponse:
             ``abstain`` -- no decision could be certified (an equal-precedence conflict, a partition with zero or several
             cells firing, or an incomplete restrictive layer), ``decision`` is ``null``, ``permitted`` is ``false``.
             ``null`` for platforms with no decision layer. A request whose inputs the policy needs but were not supplied
-            (``indeterminate``) or an unavailable engine (``unavailable``) fails closed with HTTP 503, never a decision.
+            (``indeterminate``) or an unavailable engine (``unavailable``) is refused with HTTP 503, never a decision.
     """
 
     answer: str

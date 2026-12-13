@@ -27,7 +27,7 @@ class BatchQueryItemResult:
             present when ``status=ok``.
         error (BatchQueryItemResultErrorType0 | None | Unset): Per-item error object (present when ``status=error``).
             Shape mirrors the single-query error envelope: ``{code, message}`` plus optional ``details``,
-            ``rejected_facts``, ``query_diagnostics`` for verified fail-closed errors.
+            ``rejected_facts``, ``query_diagnostics`` for verified-platform refusals.
     """
 
     index: int

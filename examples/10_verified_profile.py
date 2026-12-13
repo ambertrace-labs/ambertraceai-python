@@ -93,7 +93,7 @@ def main() -> None:
         step(f"proof_summary: {result['proof_summary'][:200]}")
 
     # Documented, versioned dense-reward / audit trace (for consumers like
-    # ambertrace-rlvr). explanation.symbolic_trace.rules[] lists EVERY rule
+    # ambertrace-alignment). explanation.symbolic_trace.rules[] lists EVERY rule
     # evaluated (both fired and unfired) as {rule_id, rule_name, rule_type,
     # action_type, fired, required, explanation}; on a verified platform `fired`
     # reflects the trusted kernel's CERTIFIED firing set. Pin

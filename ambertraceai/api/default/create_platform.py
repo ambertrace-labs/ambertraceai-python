@@ -72,9 +72,8 @@ def sync_detailed(
 ) -> Response[PlatformOut | list[ValidationErrorModel]]:
     r"""Build platform
 
-     Builds a neurosymbolic platform from a domain and its datasets. Returns 202 with a job ID. The build
-    process creates a knowledge graph, compiles ontology constraints into symbolic rules, and prepares
-    the platform for queries and predictions. Poll GET /jobs/{id} until status is 'ready'. The domain
+     Builds a neurosymbolic platform from a domain and its datasets. Returns 202 with a job ID. The built
+    platform answers queries and predictions. Poll GET /jobs/{id} until status is 'ready'. The domain
     must have status 'active' and at least one entity defined.
 
     Verified profile: set verified_profile=true to build a verified platform — queries then gate facts
@@ -89,7 +88,8 @@ def sync_detailed(
     Decision table: the build is refused with 409 when a value of the dataset's decision column maps to
     no decision table row (or a row has no value), or the stored table is invalid; the details name each
     value. Advisory findings (C1, C3, C4, C6) are recorded on the platform and returned by
-    platforms.status as decision_table_warnings.
+    platforms.status as decision_table_warnings; an ambiguous default sentence adds a non-blocking
+    kind=ambiguous_otherwise entry (sentence, interpretation, rephrase).
 
     Args:
         body (BuildRequest):
@@ -120,9 +120,8 @@ def sync(
 ) -> PlatformOut | list[ValidationErrorModel] | None:
     r"""Build platform
 
-     Builds a neurosymbolic platform from a domain and its datasets. Returns 202 with a job ID. The build
-    process creates a knowledge graph, compiles ontology constraints into symbolic rules, and prepares
-    the platform for queries and predictions. Poll GET /jobs/{id} until status is 'ready'. The domain
+     Builds a neurosymbolic platform from a domain and its datasets. Returns 202 with a job ID. The built
+    platform answers queries and predictions. Poll GET /jobs/{id} until status is 'ready'. The domain
     must have status 'active' and at least one entity defined.
 
     Verified profile: set verified_profile=true to build a verified platform — queries then gate facts
@@ -137,7 +136,8 @@ def sync(
     Decision table: the build is refused with 409 when a value of the dataset's decision column maps to
     no decision table row (or a row has no value), or the stored table is invalid; the details name each
     value. Advisory findings (C1, C3, C4, C6) are recorded on the platform and returned by
-    platforms.status as decision_table_warnings.
+    platforms.status as decision_table_warnings; an ambiguous default sentence adds a non-blocking
+    kind=ambiguous_otherwise entry (sentence, interpretation, rephrase).
 
     Args:
         body (BuildRequest):
@@ -163,9 +163,8 @@ async def asyncio_detailed(
 ) -> Response[PlatformOut | list[ValidationErrorModel]]:
     r"""Build platform
 
-     Builds a neurosymbolic platform from a domain and its datasets. Returns 202 with a job ID. The build
-    process creates a knowledge graph, compiles ontology constraints into symbolic rules, and prepares
-    the platform for queries and predictions. Poll GET /jobs/{id} until status is 'ready'. The domain
+     Builds a neurosymbolic platform from a domain and its datasets. Returns 202 with a job ID. The built
+    platform answers queries and predictions. Poll GET /jobs/{id} until status is 'ready'. The domain
     must have status 'active' and at least one entity defined.
 
     Verified profile: set verified_profile=true to build a verified platform — queries then gate facts
@@ -180,7 +179,8 @@ async def asyncio_detailed(
     Decision table: the build is refused with 409 when a value of the dataset's decision column maps to
     no decision table row (or a row has no value), or the stored table is invalid; the details name each
     value. Advisory findings (C1, C3, C4, C6) are recorded on the platform and returned by
-    platforms.status as decision_table_warnings.
+    platforms.status as decision_table_warnings; an ambiguous default sentence adds a non-blocking
+    kind=ambiguous_otherwise entry (sentence, interpretation, rephrase).
 
     Args:
         body (BuildRequest):
@@ -209,9 +209,8 @@ async def asyncio(
 ) -> PlatformOut | list[ValidationErrorModel] | None:
     r"""Build platform
 
-     Builds a neurosymbolic platform from a domain and its datasets. Returns 202 with a job ID. The build
-    process creates a knowledge graph, compiles ontology constraints into symbolic rules, and prepares
-    the platform for queries and predictions. Poll GET /jobs/{id} until status is 'ready'. The domain
+     Builds a neurosymbolic platform from a domain and its datasets. Returns 202 with a job ID. The built
+    platform answers queries and predictions. Poll GET /jobs/{id} until status is 'ready'. The domain
     must have status 'active' and at least one entity defined.
 
     Verified profile: set verified_profile=true to build a verified platform — queries then gate facts
@@ -226,7 +225,8 @@ async def asyncio(
     Decision table: the build is refused with 409 when a value of the dataset's decision column maps to
     no decision table row (or a row has no value), or the stored table is invalid; the details name each
     value. Advisory findings (C1, C3, C4, C6) are recorded on the platform and returned by
-    platforms.status as decision_table_warnings.
+    platforms.status as decision_table_warnings; an ambiguous default sentence adds a non-blocking
+    kind=ambiguous_otherwise entry (sentence, interpretation, rephrase).
 
     Args:
         body (BuildRequest):

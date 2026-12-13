@@ -854,6 +854,11 @@ except TimeoutError as e:
     print("build stalled:", e)   # e.g. stuck at building_ontology progress 0
 ```
 
+**Long builds — poll slim, fetch the result once.** `jobs.get(job_id, include_result=False)`
+omits the (potentially large) `result` payload; a running symbolic forecast reports `step`
+and `progress` there. If a poll times out, retry the poll — the job keeps running on the
+server. Fetch the full job once on completion. Worked example: `examples/88_long_build_poll.py`.
+
 ### Two job types — poll the right one
 
 `GET /api/v1/jobs/{id}` (and `wait_for_job`) returns two different job *types*:
@@ -1023,7 +1028,15 @@ Agent/LLM orientation: [`AGENTS.md`](AGENTS.md)
 
 ### Next release
 
-_No unreleased changes._
+### 2.21.0
+
+- **Job progress + slim polling.** A running symbolic forecast now reports `step`
+  (`loading_data`, `fitting_symbolic`, `neural_fallback`, `generating_forecast`) and a
+  rising `progress` on `jobs.get`. New `jobs.get(job_id, include_result=False)` returns a
+  slim status without the `result` payload. See `examples/88_long_build_poll.py`.
+- **Documentation clarity.** Removed remaining implementation detail (WHAT not HOW) and
+  replaced legacy "fail closed" wording with concrete behaviour across the API-reference
+  docstrings and OpenAPI descriptions. No API, behaviour, or signature change; a drop-in upgrade.
 
 ### 2.20.2
 

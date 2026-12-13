@@ -77,19 +77,18 @@ def sync_detailed(
 ) -> Response[QueryResponse | list[ValidationErrorModel]]:
     r"""Run neurosymbolic query
 
-     Executes the full neurosymbolic pipeline: neural retrieval from the knowledge graph, symbolic rule
-    evaluation (ontology constraints auto-fire), graph context enrichment, LLM answer generation, and
-    explainability trace. Ontology constraints (compiled at build time) and any approved suggested rules
-    all fire automatically. Requires an active platform (status 'active').
+     Answers a query against the platform: returns the answer with its explainability trace, applying the
+    platform's ontology constraints and approved suggested rules. Requires an active platform (status
+    'active').
 
-    Verified-profile platforms additionally: gate input facts by the confidence threshold τ (rejected
-    facts appear in explanation.rejected_facts), evaluate rules and independently verify the decision.
-    The response then carries proof_checked=true and a proof_summary (full derivation in
-    explanation.proof). If a verified decision cannot be certified the query fails closed with HTTP 503
-    and returns no answer. The 503 body carries a machine-readable query_diagnostics block —
-    missing_atoms (declared atom(s) the decision chain needed but were neither supplied nor derived),
-    deciding_rule, rejected_facts, and stalled_stage — so callers need not parse the prose message. For
-    non-verified platforms proof_checked is null.
+    Verified-profile platforms additionally gate input facts by the confidence threshold τ (rejected
+    facts appear in explanation.rejected_facts) and independently verify the decision. The response then
+    carries proof_checked=true and a proof_summary (full derivation in explanation.proof). If a verified
+    decision cannot be certified the query is refused with HTTP 503 and returns no answer. The 503 body
+    carries a machine-readable query_diagnostics block — missing_atoms (declared atom(s) the decision
+    chain needed but were neither supplied nor derived), deciding_rule, rejected_facts, and
+    stalled_stage — so callers need not parse the prose message. For non-verified platforms
+    proof_checked is null.
 
     When explain=true the explanation is a documented, versioned contract for dense-reward / audit
     consumers: explanation.schema_version (int) pins the shape, and explanation.symbolic_trace.rules[]
@@ -137,19 +136,18 @@ def sync(
 ) -> QueryResponse | list[ValidationErrorModel] | None:
     r"""Run neurosymbolic query
 
-     Executes the full neurosymbolic pipeline: neural retrieval from the knowledge graph, symbolic rule
-    evaluation (ontology constraints auto-fire), graph context enrichment, LLM answer generation, and
-    explainability trace. Ontology constraints (compiled at build time) and any approved suggested rules
-    all fire automatically. Requires an active platform (status 'active').
+     Answers a query against the platform: returns the answer with its explainability trace, applying the
+    platform's ontology constraints and approved suggested rules. Requires an active platform (status
+    'active').
 
-    Verified-profile platforms additionally: gate input facts by the confidence threshold τ (rejected
-    facts appear in explanation.rejected_facts), evaluate rules and independently verify the decision.
-    The response then carries proof_checked=true and a proof_summary (full derivation in
-    explanation.proof). If a verified decision cannot be certified the query fails closed with HTTP 503
-    and returns no answer. The 503 body carries a machine-readable query_diagnostics block —
-    missing_atoms (declared atom(s) the decision chain needed but were neither supplied nor derived),
-    deciding_rule, rejected_facts, and stalled_stage — so callers need not parse the prose message. For
-    non-verified platforms proof_checked is null.
+    Verified-profile platforms additionally gate input facts by the confidence threshold τ (rejected
+    facts appear in explanation.rejected_facts) and independently verify the decision. The response then
+    carries proof_checked=true and a proof_summary (full derivation in explanation.proof). If a verified
+    decision cannot be certified the query is refused with HTTP 503 and returns no answer. The 503 body
+    carries a machine-readable query_diagnostics block — missing_atoms (declared atom(s) the decision
+    chain needed but were neither supplied nor derived), deciding_rule, rejected_facts, and
+    stalled_stage — so callers need not parse the prose message. For non-verified platforms
+    proof_checked is null.
 
     When explain=true the explanation is a documented, versioned contract for dense-reward / audit
     consumers: explanation.schema_version (int) pins the shape, and explanation.symbolic_trace.rules[]
@@ -192,19 +190,18 @@ async def asyncio_detailed(
 ) -> Response[QueryResponse | list[ValidationErrorModel]]:
     r"""Run neurosymbolic query
 
-     Executes the full neurosymbolic pipeline: neural retrieval from the knowledge graph, symbolic rule
-    evaluation (ontology constraints auto-fire), graph context enrichment, LLM answer generation, and
-    explainability trace. Ontology constraints (compiled at build time) and any approved suggested rules
-    all fire automatically. Requires an active platform (status 'active').
+     Answers a query against the platform: returns the answer with its explainability trace, applying the
+    platform's ontology constraints and approved suggested rules. Requires an active platform (status
+    'active').
 
-    Verified-profile platforms additionally: gate input facts by the confidence threshold τ (rejected
-    facts appear in explanation.rejected_facts), evaluate rules and independently verify the decision.
-    The response then carries proof_checked=true and a proof_summary (full derivation in
-    explanation.proof). If a verified decision cannot be certified the query fails closed with HTTP 503
-    and returns no answer. The 503 body carries a machine-readable query_diagnostics block —
-    missing_atoms (declared atom(s) the decision chain needed but were neither supplied nor derived),
-    deciding_rule, rejected_facts, and stalled_stage — so callers need not parse the prose message. For
-    non-verified platforms proof_checked is null.
+    Verified-profile platforms additionally gate input facts by the confidence threshold τ (rejected
+    facts appear in explanation.rejected_facts) and independently verify the decision. The response then
+    carries proof_checked=true and a proof_summary (full derivation in explanation.proof). If a verified
+    decision cannot be certified the query is refused with HTTP 503 and returns no answer. The 503 body
+    carries a machine-readable query_diagnostics block — missing_atoms (declared atom(s) the decision
+    chain needed but were neither supplied nor derived), deciding_rule, rejected_facts, and
+    stalled_stage — so callers need not parse the prose message. For non-verified platforms
+    proof_checked is null.
 
     When explain=true the explanation is a documented, versioned contract for dense-reward / audit
     consumers: explanation.schema_version (int) pins the shape, and explanation.symbolic_trace.rules[]
@@ -250,19 +247,18 @@ async def asyncio(
 ) -> QueryResponse | list[ValidationErrorModel] | None:
     r"""Run neurosymbolic query
 
-     Executes the full neurosymbolic pipeline: neural retrieval from the knowledge graph, symbolic rule
-    evaluation (ontology constraints auto-fire), graph context enrichment, LLM answer generation, and
-    explainability trace. Ontology constraints (compiled at build time) and any approved suggested rules
-    all fire automatically. Requires an active platform (status 'active').
+     Answers a query against the platform: returns the answer with its explainability trace, applying the
+    platform's ontology constraints and approved suggested rules. Requires an active platform (status
+    'active').
 
-    Verified-profile platforms additionally: gate input facts by the confidence threshold τ (rejected
-    facts appear in explanation.rejected_facts), evaluate rules and independently verify the decision.
-    The response then carries proof_checked=true and a proof_summary (full derivation in
-    explanation.proof). If a verified decision cannot be certified the query fails closed with HTTP 503
-    and returns no answer. The 503 body carries a machine-readable query_diagnostics block —
-    missing_atoms (declared atom(s) the decision chain needed but were neither supplied nor derived),
-    deciding_rule, rejected_facts, and stalled_stage — so callers need not parse the prose message. For
-    non-verified platforms proof_checked is null.
+    Verified-profile platforms additionally gate input facts by the confidence threshold τ (rejected
+    facts appear in explanation.rejected_facts) and independently verify the decision. The response then
+    carries proof_checked=true and a proof_summary (full derivation in explanation.proof). If a verified
+    decision cannot be certified the query is refused with HTTP 503 and returns no answer. The 503 body
+    carries a machine-readable query_diagnostics block — missing_atoms (declared atom(s) the decision
+    chain needed but were neither supplied nor derived), deciding_rule, rejected_facts, and
+    stalled_stage — so callers need not parse the prose message. For non-verified platforms
+    proof_checked is null.
 
     When explain=true the explanation is a documented, versioned contract for dense-reward / audit
     consumers: explanation.schema_version (int) pins the shape, and explanation.symbolic_trace.rules[]

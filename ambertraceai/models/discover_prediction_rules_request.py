@@ -15,9 +15,8 @@ T = TypeVar("T", bound="DiscoverPredictionRulesRequest")
 class DiscoverPredictionRulesRequest:
     """Request body for triggering prediction rule discovery.
 
-    Discovery analyses the trained model's residuals, generates corrective rule
-    candidates (template-driven + LLM-parameterised), and A/B tests each against
-    the expanding-window backtest. Accepted rules are stored pending expert
+    Discovery proposes corrective rules for the trained model and keeps those
+    that improve the backtest. Accepted rules are stored pending expert
     approval (``is_active=False``). Runs in the background — the route returns 202.
 
         Attributes:

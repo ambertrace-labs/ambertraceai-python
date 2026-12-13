@@ -23,9 +23,9 @@ class OnStalePolicy:
         Attributes:
             action (OnStalePolicyAction | Unset): How to handle stale columns after the merge. 'warn' -- proceed; staleness
                 is recorded in the panel sufficiency report but does not block (default, current behaviour). 'error' -- mark the
-                dataset as error if any column is stale (fail-closed; the error message names the stale columns). 'drop_columns'
-                -- drop stale columns from the merged frame, re-derive schema and panel sufficiency, and record the dropped
-                columns as dropped_stale_columns on schema_info. Default: OnStalePolicyAction.WARN.
+                dataset as error if any column is stale (the error message names the stale columns). 'drop_columns' -- drop
+                stale columns from the merged frame, re-derive schema and panel sufficiency, and record the dropped columns as
+                dropped_stale_columns on schema_info. Default: OnStalePolicyAction.WARN.
             stale_periods (int | Unset): A column is flagged stale when its last non-null value lags the panel's last index
                 by MORE than this many cadence periods (cadence = median index spacing). Overrides the default stale_periods=3
                 used by the panel sufficiency computation. Default: 3.

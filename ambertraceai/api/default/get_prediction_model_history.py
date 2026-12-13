@@ -73,8 +73,8 @@ def sync_detailed(
      Returns every model version trained for the config, newest first, each with its `model_version`,
     evaluation metrics, `dataset_ids` and `dataset_fingerprint` (the training data it used),
     `trained_at`, and whether it is the active version. Retraining adds a version and never overwrites
-    an earlier one, so this answers \"which model, trained on which data, was serving then\". Reads
-    metadata only; no model is loaded. Returns an empty list when the config has never been trained.
+    an earlier one, so this answers \"which model, trained on which data, was serving then\". Returns an
+    empty list when the config has never been trained.
 
     Args:
         id (int): Platform ID
@@ -111,8 +111,8 @@ def sync(
      Returns every model version trained for the config, newest first, each with its `model_version`,
     evaluation metrics, `dataset_ids` and `dataset_fingerprint` (the training data it used),
     `trained_at`, and whether it is the active version. Retraining adds a version and never overwrites
-    an earlier one, so this answers \"which model, trained on which data, was serving then\". Reads
-    metadata only; no model is loaded. Returns an empty list when the config has never been trained.
+    an earlier one, so this answers \"which model, trained on which data, was serving then\". Returns an
+    empty list when the config has never been trained.
 
     Args:
         id (int): Platform ID
@@ -144,8 +144,8 @@ async def asyncio_detailed(
      Returns every model version trained for the config, newest first, each with its `model_version`,
     evaluation metrics, `dataset_ids` and `dataset_fingerprint` (the training data it used),
     `trained_at`, and whether it is the active version. Retraining adds a version and never overwrites
-    an earlier one, so this answers \"which model, trained on which data, was serving then\". Reads
-    metadata only; no model is loaded. Returns an empty list when the config has never been trained.
+    an earlier one, so this answers \"which model, trained on which data, was serving then\". Returns an
+    empty list when the config has never been trained.
 
     Args:
         id (int): Platform ID
@@ -180,8 +180,8 @@ async def asyncio(
      Returns every model version trained for the config, newest first, each with its `model_version`,
     evaluation metrics, `dataset_ids` and `dataset_fingerprint` (the training data it used),
     `trained_at`, and whether it is the active version. Retraining adds a version and never overwrites
-    an earlier one, so this answers \"which model, trained on which data, was serving then\". Reads
-    metadata only; no model is loaded. Returns an empty list when the config has never been trained.
+    an earlier one, so this answers \"which model, trained on which data, was serving then\". Returns an
+    empty list when the config has never been trained.
 
     Args:
         id (int): Platform ID

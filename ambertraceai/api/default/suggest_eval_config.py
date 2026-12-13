@@ -71,11 +71,11 @@ def sync_detailed(
 ) -> Response[list[ValidationErrorModel]]:
     r"""Suggest eval configs
 
-     Uses LLM to suggest evaluation configurations based on the domain's ontology. Returns 202 with a
-    job_id — poll GET /jobs/{job_id} until status is 'completed'; the completed job's result payload
-    carries {\"options\": [{target_metric, direction, unit, description, ...}, ...]}. Commit a chosen
-    option via PUT /domains/{id}/eval-config. Specify n_options (1-5) to control how many alternatives
-    are generated. A missing or empty request body defaults to n_options=3.
+     Suggests evaluation configurations based on the domain's ontology. Returns 202 with a job_id — poll
+    GET /jobs/{job_id} until status is 'completed'; the completed job's result payload carries
+    {\"options\": [{target_metric, direction, unit, description, ...}, ...]}. Commit a chosen option via
+    PUT /domains/{id}/eval-config. Specify n_options (1-5) to control how many alternatives are
+    generated. A missing or empty request body defaults to n_options=3.
 
     Args:
         id (int): Resource ID
@@ -109,11 +109,11 @@ def sync(
 ) -> list[ValidationErrorModel] | None:
     r"""Suggest eval configs
 
-     Uses LLM to suggest evaluation configurations based on the domain's ontology. Returns 202 with a
-    job_id — poll GET /jobs/{job_id} until status is 'completed'; the completed job's result payload
-    carries {\"options\": [{target_metric, direction, unit, description, ...}, ...]}. Commit a chosen
-    option via PUT /domains/{id}/eval-config. Specify n_options (1-5) to control how many alternatives
-    are generated. A missing or empty request body defaults to n_options=3.
+     Suggests evaluation configurations based on the domain's ontology. Returns 202 with a job_id — poll
+    GET /jobs/{job_id} until status is 'completed'; the completed job's result payload carries
+    {\"options\": [{target_metric, direction, unit, description, ...}, ...]}. Commit a chosen option via
+    PUT /domains/{id}/eval-config. Specify n_options (1-5) to control how many alternatives are
+    generated. A missing or empty request body defaults to n_options=3.
 
     Args:
         id (int): Resource ID
@@ -142,11 +142,11 @@ async def asyncio_detailed(
 ) -> Response[list[ValidationErrorModel]]:
     r"""Suggest eval configs
 
-     Uses LLM to suggest evaluation configurations based on the domain's ontology. Returns 202 with a
-    job_id — poll GET /jobs/{job_id} until status is 'completed'; the completed job's result payload
-    carries {\"options\": [{target_metric, direction, unit, description, ...}, ...]}. Commit a chosen
-    option via PUT /domains/{id}/eval-config. Specify n_options (1-5) to control how many alternatives
-    are generated. A missing or empty request body defaults to n_options=3.
+     Suggests evaluation configurations based on the domain's ontology. Returns 202 with a job_id — poll
+    GET /jobs/{job_id} until status is 'completed'; the completed job's result payload carries
+    {\"options\": [{target_metric, direction, unit, description, ...}, ...]}. Commit a chosen option via
+    PUT /domains/{id}/eval-config. Specify n_options (1-5) to control how many alternatives are
+    generated. A missing or empty request body defaults to n_options=3.
 
     Args:
         id (int): Resource ID
@@ -178,11 +178,11 @@ async def asyncio(
 ) -> list[ValidationErrorModel] | None:
     r"""Suggest eval configs
 
-     Uses LLM to suggest evaluation configurations based on the domain's ontology. Returns 202 with a
-    job_id — poll GET /jobs/{job_id} until status is 'completed'; the completed job's result payload
-    carries {\"options\": [{target_metric, direction, unit, description, ...}, ...]}. Commit a chosen
-    option via PUT /domains/{id}/eval-config. Specify n_options (1-5) to control how many alternatives
-    are generated. A missing or empty request body defaults to n_options=3.
+     Suggests evaluation configurations based on the domain's ontology. Returns 202 with a job_id — poll
+    GET /jobs/{job_id} until status is 'completed'; the completed job's result payload carries
+    {\"options\": [{target_metric, direction, unit, description, ...}, ...]}. Commit a chosen option via
+    PUT /domains/{id}/eval-config. Specify n_options (1-5) to control how many alternatives are
+    generated. A missing or empty request body defaults to n_options=3.
 
     Args:
         id (int): Resource ID

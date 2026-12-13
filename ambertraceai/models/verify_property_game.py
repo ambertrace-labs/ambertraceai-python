@@ -28,9 +28,9 @@ class VerifyPropertyGame:
             identical action set and the table is symmetric): up to 30 players and 131072 profiles.
         parameters (None | Unset | VerifyPropertyGameParametersType0): Optional named values referenced by payoff cells.
             A plain integer is taken as you typed it (NO provenance claim). A CertifiedOutputRef is resolved by the server
-            from a certified output in your organisation (fail-closed: an unknown, other-organisation, uncertified or
-            pending source is an ABSTAIN with a named reason) and listed in the verdict's `inherited_provenance`. The
-            resolved table is echoed back as `resolved_payoffs`.
+            from a certified output in your organisation (an unknown, other-organisation, uncertified or pending source is
+            an ABSTAIN with a named reason) and listed in the verdict's `inherited_provenance`. The resolved table is echoed
+            back as `resolved_payoffs`.
     """
 
     payoffs: list[VerifyPropertyPayoffRow]

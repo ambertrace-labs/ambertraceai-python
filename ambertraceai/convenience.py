@@ -1595,7 +1595,9 @@ class PlatformResource(_Resource):
         (``decision_table_warnings``, C4 first; a ``C9`` ``claim_contradicted`` entry
         -- the description's "otherwise" claim contradicts the served decisions, with
         ``sentence`` + ``witnesses`` -- appears when the build was not refused; see
-        example ``75_consistency_refusal.py``). ``decision_vocabulary`` was
+        example ``75_consistency_refusal.py``; a ``C4`` ``ambiguous_otherwise`` entry is a
+        non-blocking advisory -- ``sentence``, the gate's ``interpretation`` and a
+        ``rephrase`` -- for an ambiguous "otherwise"). ``decision_vocabulary`` was
         removed: read ``decision_table``."""
         return self._request("GET", f"/api/v1/platforms/{platform_id}/status")
 
@@ -1779,7 +1781,7 @@ class PlatformResource(_Resource):
 
         Also available on :meth:`query_batch` (per-item and batch-level).
 
-        Dense-reward / audit consumers (e.g. ``ambertrace-rlvr``): when
+        Dense-reward / audit consumers (e.g. ``ambertrace-alignment``): when
         ``explain`` is True the ``explanation`` is a DOCUMENTED, VERSIONED trace
         (typed as :class:`~ambertraceai.QueryExplanation`) you can compute a
         partial-credit reward from without reverse-engineering the response:
@@ -4211,7 +4213,8 @@ class JobResource(_Resource):
         """
         return self._request("POST", f"/api/v1/jobs/{job_id}/cancel")
 
-    def get(self, job_id: int | str, *, type: str | None = None) -> JobOut:
+    def get(self, job_id: int | str, *, type: str | None = None,
+            include_result: bool = True) -> JobOut:
         """Fetch a job by id.
 
         ``job_id`` is typically an ``int``, but some deployments/resources use
@@ -4239,10 +4242,19 @@ class JobResource(_Resource):
 
         A consumer polling the *ontology* job id will never see
         ``generation_diagnostics``; poll the **platform build job** id instead.
+
+        ``include_result`` — pass ``False`` for a slim status poll that omits the
+        ``result`` payload (``status``, ``progress`` and ``step`` only). Poll
+        slim while the job runs, then fetch the full job once it completes.
+        A running symbolic forecast reports ``step`` (``loading_data``,
+        ``fitting_symbolic``, ``neural_fallback``, ``generating_forecast``) and
+        a rising ``progress`` (0-100).
         """
         params: dict[str, str] = {}
         if type is not None:
             params["type"] = type
+        if not include_result:
+            params["include_result"] = "false"
         return self._request("GET", f"/api/v1/jobs/{job_id}", params=params)
 
 

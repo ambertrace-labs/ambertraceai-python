@@ -85,11 +85,10 @@ def sync_detailed(
     §2.3): a reference that maps to no real column or in-set derived head is rejected with 400 (code
     schema_conflict), carrying a schema_reconciliation report; if the rule references fields but the
     domain has no dataset attached, the request is rejected with 400 (code data_required). The condition
-    is STORED in its canonical nesting form — a non-canonical vocabulary (all/any, or the {conditions,
-    operator} dialect) is rewritten to and/or/not before persisting, so the condition that executes is
-    the one the gates judged; the response echoes the stored (canonical) condition, which may therefore
-    differ in shape from the request body. Returns 201 with the created rule, including its
-    schema_reconciliation report (field-to-column mappings).
+    is stored in its canonical and/or/not form (all/any and the {conditions, operator} dialect are
+    rewritten); the response echoes the stored condition, which may therefore differ in shape from the
+    request body. Returns 201 with the created rule, including its schema_reconciliation report (field-
+    to-column mappings).
 
     Args:
         id (int): Resource ID
@@ -131,11 +130,10 @@ def sync(
     §2.3): a reference that maps to no real column or in-set derived head is rejected with 400 (code
     schema_conflict), carrying a schema_reconciliation report; if the rule references fields but the
     domain has no dataset attached, the request is rejected with 400 (code data_required). The condition
-    is STORED in its canonical nesting form — a non-canonical vocabulary (all/any, or the {conditions,
-    operator} dialect) is rewritten to and/or/not before persisting, so the condition that executes is
-    the one the gates judged; the response echoes the stored (canonical) condition, which may therefore
-    differ in shape from the request body. Returns 201 with the created rule, including its
-    schema_reconciliation report (field-to-column mappings).
+    is stored in its canonical and/or/not form (all/any and the {conditions, operator} dialect are
+    rewritten); the response echoes the stored condition, which may therefore differ in shape from the
+    request body. Returns 201 with the created rule, including its schema_reconciliation report (field-
+    to-column mappings).
 
     Args:
         id (int): Resource ID
@@ -172,11 +170,10 @@ async def asyncio_detailed(
     §2.3): a reference that maps to no real column or in-set derived head is rejected with 400 (code
     schema_conflict), carrying a schema_reconciliation report; if the rule references fields but the
     domain has no dataset attached, the request is rejected with 400 (code data_required). The condition
-    is STORED in its canonical nesting form — a non-canonical vocabulary (all/any, or the {conditions,
-    operator} dialect) is rewritten to and/or/not before persisting, so the condition that executes is
-    the one the gates judged; the response echoes the stored (canonical) condition, which may therefore
-    differ in shape from the request body. Returns 201 with the created rule, including its
-    schema_reconciliation report (field-to-column mappings).
+    is stored in its canonical and/or/not form (all/any and the {conditions, operator} dialect are
+    rewritten); the response echoes the stored condition, which may therefore differ in shape from the
+    request body. Returns 201 with the created rule, including its schema_reconciliation report (field-
+    to-column mappings).
 
     Args:
         id (int): Resource ID
@@ -216,11 +213,10 @@ async def asyncio(
     §2.3): a reference that maps to no real column or in-set derived head is rejected with 400 (code
     schema_conflict), carrying a schema_reconciliation report; if the rule references fields but the
     domain has no dataset attached, the request is rejected with 400 (code data_required). The condition
-    is STORED in its canonical nesting form — a non-canonical vocabulary (all/any, or the {conditions,
-    operator} dialect) is rewritten to and/or/not before persisting, so the condition that executes is
-    the one the gates judged; the response echoes the stored (canonical) condition, which may therefore
-    differ in shape from the request body. Returns 201 with the created rule, including its
-    schema_reconciliation report (field-to-column mappings).
+    is stored in its canonical and/or/not form (all/any and the {conditions, operator} dialect are
+    rewritten); the response echoes the stored condition, which may therefore differ in shape from the
+    request body. Returns 201 with the created rule, including its schema_reconciliation report (field-
+    to-column mappings).
 
     Args:
         id (int): Resource ID

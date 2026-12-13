@@ -71,21 +71,19 @@ def sync_detailed(
 ) -> Response[list[ValidationErrorModel]]:
     """Discover prediction rules
 
-     Starts async neurosymbolic rule discovery for a trained prediction config. Analyses the model
-    residuals, proposes corrective adjustment/constraint rule candidates (template + LLM), and A/B-tests
-    each against the expanding-window backtest. Accepted rules are stored pending expert approval
-    (is_active=false). Returns 202 with a job_id — poll GET /api/v1/jobs/{job_id} for the
-    accepted/rejected summary, then GET /platforms/{id}/discovered-prediction-rules to retrieve the
-    rules with their per-rule fire_rate and backtest delta.
+     Starts async neurosymbolic rule discovery for a trained prediction config. Proposes corrective
+    adjustment/constraint rules and keeps those that improve the backtest. Accepted rules are stored
+    pending expert approval (is_active=false). Returns 202 with a job_id — poll GET
+    /api/v1/jobs/{job_id} for the accepted/rejected summary, then GET /platforms/{id}/discovered-
+    prediction-rules to retrieve the rules with their per-rule fire_rate and backtest delta.
 
     Args:
         id (int): Resource ID
         body (DiscoverPredictionRulesRequest): Request body for triggering prediction rule
             discovery.
 
-            Discovery analyses the trained model's residuals, generates corrective rule
-            candidates (template-driven + LLM-parameterised), and A/B tests each against
-            the expanding-window backtest. Accepted rules are stored pending expert
+            Discovery proposes corrective rules for the trained model and keeps those
+            that improve the backtest. Accepted rules are stored pending expert
             approval (``is_active=False``). Runs in the background — the route returns 202.
 
     Raises:
@@ -116,21 +114,19 @@ def sync(
 ) -> list[ValidationErrorModel] | None:
     """Discover prediction rules
 
-     Starts async neurosymbolic rule discovery for a trained prediction config. Analyses the model
-    residuals, proposes corrective adjustment/constraint rule candidates (template + LLM), and A/B-tests
-    each against the expanding-window backtest. Accepted rules are stored pending expert approval
-    (is_active=false). Returns 202 with a job_id — poll GET /api/v1/jobs/{job_id} for the
-    accepted/rejected summary, then GET /platforms/{id}/discovered-prediction-rules to retrieve the
-    rules with their per-rule fire_rate and backtest delta.
+     Starts async neurosymbolic rule discovery for a trained prediction config. Proposes corrective
+    adjustment/constraint rules and keeps those that improve the backtest. Accepted rules are stored
+    pending expert approval (is_active=false). Returns 202 with a job_id — poll GET
+    /api/v1/jobs/{job_id} for the accepted/rejected summary, then GET /platforms/{id}/discovered-
+    prediction-rules to retrieve the rules with their per-rule fire_rate and backtest delta.
 
     Args:
         id (int): Resource ID
         body (DiscoverPredictionRulesRequest): Request body for triggering prediction rule
             discovery.
 
-            Discovery analyses the trained model's residuals, generates corrective rule
-            candidates (template-driven + LLM-parameterised), and A/B tests each against
-            the expanding-window backtest. Accepted rules are stored pending expert
+            Discovery proposes corrective rules for the trained model and keeps those
+            that improve the backtest. Accepted rules are stored pending expert
             approval (``is_active=False``). Runs in the background — the route returns 202.
 
     Raises:
@@ -156,21 +152,19 @@ async def asyncio_detailed(
 ) -> Response[list[ValidationErrorModel]]:
     """Discover prediction rules
 
-     Starts async neurosymbolic rule discovery for a trained prediction config. Analyses the model
-    residuals, proposes corrective adjustment/constraint rule candidates (template + LLM), and A/B-tests
-    each against the expanding-window backtest. Accepted rules are stored pending expert approval
-    (is_active=false). Returns 202 with a job_id — poll GET /api/v1/jobs/{job_id} for the
-    accepted/rejected summary, then GET /platforms/{id}/discovered-prediction-rules to retrieve the
-    rules with their per-rule fire_rate and backtest delta.
+     Starts async neurosymbolic rule discovery for a trained prediction config. Proposes corrective
+    adjustment/constraint rules and keeps those that improve the backtest. Accepted rules are stored
+    pending expert approval (is_active=false). Returns 202 with a job_id — poll GET
+    /api/v1/jobs/{job_id} for the accepted/rejected summary, then GET /platforms/{id}/discovered-
+    prediction-rules to retrieve the rules with their per-rule fire_rate and backtest delta.
 
     Args:
         id (int): Resource ID
         body (DiscoverPredictionRulesRequest): Request body for triggering prediction rule
             discovery.
 
-            Discovery analyses the trained model's residuals, generates corrective rule
-            candidates (template-driven + LLM-parameterised), and A/B tests each against
-            the expanding-window backtest. Accepted rules are stored pending expert
+            Discovery proposes corrective rules for the trained model and keeps those
+            that improve the backtest. Accepted rules are stored pending expert
             approval (``is_active=False``). Runs in the background — the route returns 202.
 
     Raises:
@@ -199,21 +193,19 @@ async def asyncio(
 ) -> list[ValidationErrorModel] | None:
     """Discover prediction rules
 
-     Starts async neurosymbolic rule discovery for a trained prediction config. Analyses the model
-    residuals, proposes corrective adjustment/constraint rule candidates (template + LLM), and A/B-tests
-    each against the expanding-window backtest. Accepted rules are stored pending expert approval
-    (is_active=false). Returns 202 with a job_id — poll GET /api/v1/jobs/{job_id} for the
-    accepted/rejected summary, then GET /platforms/{id}/discovered-prediction-rules to retrieve the
-    rules with their per-rule fire_rate and backtest delta.
+     Starts async neurosymbolic rule discovery for a trained prediction config. Proposes corrective
+    adjustment/constraint rules and keeps those that improve the backtest. Accepted rules are stored
+    pending expert approval (is_active=false). Returns 202 with a job_id — poll GET
+    /api/v1/jobs/{job_id} for the accepted/rejected summary, then GET /platforms/{id}/discovered-
+    prediction-rules to retrieve the rules with their per-rule fire_rate and backtest delta.
 
     Args:
         id (int): Resource ID
         body (DiscoverPredictionRulesRequest): Request body for triggering prediction rule
             discovery.
 
-            Discovery analyses the trained model's residuals, generates corrective rule
-            candidates (template-driven + LLM-parameterised), and A/B tests each against
-            the expanding-window backtest. Accepted rules are stored pending expert
+            Discovery proposes corrective rules for the trained model and keeps those
+            that improve the backtest. Accepted rules are stored pending expert
             approval (``is_active=False``). Runs in the background — the route returns 202.
 
     Raises:

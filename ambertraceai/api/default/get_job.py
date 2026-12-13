@@ -16,6 +16,7 @@ def _get_kwargs(
     id: int,
     *,
     type_: GetJobTypeType0 | None | Unset = UNSET,
+    include_result: bool | Unset = True,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -28,6 +29,8 @@ def _get_kwargs(
     else:
         json_type_ = type_
     params["type"] = json_type_
+
+    params["include_result"] = include_result
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -82,6 +85,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     type_: GetJobTypeType0 | None | Unset = UNSET,
+    include_result: bool | Unset = True,
 ) -> Response[JobOut | list[ValidationErrorModel]]:
     """Get job status
 
@@ -91,16 +95,20 @@ def sync_detailed(
     completed (rule-suggestion jobs carry stats, rejected_rules, and the stored suggestions; platform-
     build jobs carry build_quality — a customer-safe status (ok/warnings/needs_review) with severity-
     graded checks summarising whether the build produced a usable decision layer — alongside the
-    underlying generation_diagnostics detail). Use this to track async operations started by POST
-    /datasets/{id}/clean, POST /platforms, POST /domains/{id}/build-ontology, POST
-    /platforms/{id}/prediction-configs/{cid}/train, or POST /platforms/{id}/suggest-rules, or POST
-    /domains/{id}/eval-config/suggest.
+    underlying generation_diagnostics detail). Pass include_result=false for a slim status poll that
+    omits the result payload; a running symbolic forecast reports its current step and a rising progress
+    percentage. Use this to track async operations started by POST /datasets/{id}/clean, POST
+    /platforms, POST /domains/{id}/build-ontology, POST /platforms/{id}/prediction-configs/{cid}/train,
+    or POST /platforms/{id}/suggest-rules, or POST /domains/{id}/eval-config/suggest.
 
     Args:
         id (int): Resource ID
         type_ (GetJobTypeType0 | None | Unset): Job type hint. Pass "build" when polling a
             platform build job, "cleaning" when polling a dataset cleaning job. When omitted the
             endpoint searches all tables (generic Job first).
+        include_result (bool | Unset): Set false for a slim status poll: the response omits the
+            result payload (status, progress and step only). Fetch the full job once on completion.
+            Default: True.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -113,6 +121,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         id=id,
         type_=type_,
+        include_result=include_result,
     )
 
     response = client.get_httpx_client().request(
@@ -127,6 +136,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     type_: GetJobTypeType0 | None | Unset = UNSET,
+    include_result: bool | Unset = True,
 ) -> JobOut | list[ValidationErrorModel] | None:
     """Get job status
 
@@ -136,16 +146,20 @@ def sync(
     completed (rule-suggestion jobs carry stats, rejected_rules, and the stored suggestions; platform-
     build jobs carry build_quality — a customer-safe status (ok/warnings/needs_review) with severity-
     graded checks summarising whether the build produced a usable decision layer — alongside the
-    underlying generation_diagnostics detail). Use this to track async operations started by POST
-    /datasets/{id}/clean, POST /platforms, POST /domains/{id}/build-ontology, POST
-    /platforms/{id}/prediction-configs/{cid}/train, or POST /platforms/{id}/suggest-rules, or POST
-    /domains/{id}/eval-config/suggest.
+    underlying generation_diagnostics detail). Pass include_result=false for a slim status poll that
+    omits the result payload; a running symbolic forecast reports its current step and a rising progress
+    percentage. Use this to track async operations started by POST /datasets/{id}/clean, POST
+    /platforms, POST /domains/{id}/build-ontology, POST /platforms/{id}/prediction-configs/{cid}/train,
+    or POST /platforms/{id}/suggest-rules, or POST /domains/{id}/eval-config/suggest.
 
     Args:
         id (int): Resource ID
         type_ (GetJobTypeType0 | None | Unset): Job type hint. Pass "build" when polling a
             platform build job, "cleaning" when polling a dataset cleaning job. When omitted the
             endpoint searches all tables (generic Job first).
+        include_result (bool | Unset): Set false for a slim status poll: the response omits the
+            result payload (status, progress and step only). Fetch the full job once on completion.
+            Default: True.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -159,6 +173,7 @@ def sync(
         id=id,
         client=client,
         type_=type_,
+        include_result=include_result,
     ).parsed
 
 
@@ -167,6 +182,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     type_: GetJobTypeType0 | None | Unset = UNSET,
+    include_result: bool | Unset = True,
 ) -> Response[JobOut | list[ValidationErrorModel]]:
     """Get job status
 
@@ -176,16 +192,20 @@ async def asyncio_detailed(
     completed (rule-suggestion jobs carry stats, rejected_rules, and the stored suggestions; platform-
     build jobs carry build_quality — a customer-safe status (ok/warnings/needs_review) with severity-
     graded checks summarising whether the build produced a usable decision layer — alongside the
-    underlying generation_diagnostics detail). Use this to track async operations started by POST
-    /datasets/{id}/clean, POST /platforms, POST /domains/{id}/build-ontology, POST
-    /platforms/{id}/prediction-configs/{cid}/train, or POST /platforms/{id}/suggest-rules, or POST
-    /domains/{id}/eval-config/suggest.
+    underlying generation_diagnostics detail). Pass include_result=false for a slim status poll that
+    omits the result payload; a running symbolic forecast reports its current step and a rising progress
+    percentage. Use this to track async operations started by POST /datasets/{id}/clean, POST
+    /platforms, POST /domains/{id}/build-ontology, POST /platforms/{id}/prediction-configs/{cid}/train,
+    or POST /platforms/{id}/suggest-rules, or POST /domains/{id}/eval-config/suggest.
 
     Args:
         id (int): Resource ID
         type_ (GetJobTypeType0 | None | Unset): Job type hint. Pass "build" when polling a
             platform build job, "cleaning" when polling a dataset cleaning job. When omitted the
             endpoint searches all tables (generic Job first).
+        include_result (bool | Unset): Set false for a slim status poll: the response omits the
+            result payload (status, progress and step only). Fetch the full job once on completion.
+            Default: True.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -198,6 +218,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         id=id,
         type_=type_,
+        include_result=include_result,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -210,6 +231,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     type_: GetJobTypeType0 | None | Unset = UNSET,
+    include_result: bool | Unset = True,
 ) -> JobOut | list[ValidationErrorModel] | None:
     """Get job status
 
@@ -219,16 +241,20 @@ async def asyncio(
     completed (rule-suggestion jobs carry stats, rejected_rules, and the stored suggestions; platform-
     build jobs carry build_quality — a customer-safe status (ok/warnings/needs_review) with severity-
     graded checks summarising whether the build produced a usable decision layer — alongside the
-    underlying generation_diagnostics detail). Use this to track async operations started by POST
-    /datasets/{id}/clean, POST /platforms, POST /domains/{id}/build-ontology, POST
-    /platforms/{id}/prediction-configs/{cid}/train, or POST /platforms/{id}/suggest-rules, or POST
-    /domains/{id}/eval-config/suggest.
+    underlying generation_diagnostics detail). Pass include_result=false for a slim status poll that
+    omits the result payload; a running symbolic forecast reports its current step and a rising progress
+    percentage. Use this to track async operations started by POST /datasets/{id}/clean, POST
+    /platforms, POST /domains/{id}/build-ontology, POST /platforms/{id}/prediction-configs/{cid}/train,
+    or POST /platforms/{id}/suggest-rules, or POST /domains/{id}/eval-config/suggest.
 
     Args:
         id (int): Resource ID
         type_ (GetJobTypeType0 | None | Unset): Job type hint. Pass "build" when polling a
             platform build job, "cleaning" when polling a dataset cleaning job. When omitted the
             endpoint searches all tables (generic Job first).
+        include_result (bool | Unset): Set false for a slim status poll: the response omits the
+            result payload (status, progress and step only). Fetch the full job once on completion.
+            Default: True.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -243,5 +269,6 @@ async def asyncio(
             id=id,
             client=client,
             type_=type_,
+            include_result=include_result,
         )
     ).parsed

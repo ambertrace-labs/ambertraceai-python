@@ -65,15 +65,15 @@ def sync_detailed(
     columns of the attached dataset. A dataset is REQUIRED: upload data to the domain first (returns 400
     otherwise). Rules are written against the real column vocabulary, and every field reference is
     validated to map to a column or an in-set derived head at creation time (a schema_reconciliation
-    report is recorded; an unmappable reference fails the build rather than producing a dead rule).
-    Returns 202 with a job id -- poll GET /jobs/{job_id} until status is 'completed' (success) or
-    'failed'. The domain status also moves from 'building' to 'active' (success) or the terminal 'error'
-    (failure); on failure the job's error_message carries an actionable reason. The generated
-    constraints become executable symbolic rules automatically when a platform is built. Optionally
-    accepts a JSON body {\"relations\": [{\"name\", \"join_key\", \"columns\": [{\"name\", \"type\",
-    \"enum_values\"?}]}]} declaring certified RELATIONS: the builder then authors `existsRelated` rules
-    over them (e.g. \"X when there exists a related <relation> in the same <join_key> whose <col> is
-    <val>\"), and attached rows are supplied per query via platforms.query(relations=...).
+    report is recorded; an unmappable reference fails the build). Returns 202 with a job id -- poll GET
+    /jobs/{job_id} until status is 'completed' (success) or 'failed'. The domain status also moves from
+    'building' to 'active' (success) or the terminal 'error' (failure); on failure the job's
+    error_message carries an actionable reason. The generated constraints become executable symbolic
+    rules automatically when a platform is built. Optionally accepts a JSON body {\"relations\":
+    [{\"name\", \"join_key\", \"columns\": [{\"name\", \"type\", \"enum_values\"?}]}]} declaring
+    certified RELATIONS: the builder then authors `existsRelated` rules over them (e.g. \"X when there
+    exists a related <relation> in the same <join_key> whose <col> is <val>\"), and attached rows are
+    supplied per query via platforms.query(relations=...).
 
     Args:
         id (int): Resource ID
@@ -108,15 +108,15 @@ def sync(
     columns of the attached dataset. A dataset is REQUIRED: upload data to the domain first (returns 400
     otherwise). Rules are written against the real column vocabulary, and every field reference is
     validated to map to a column or an in-set derived head at creation time (a schema_reconciliation
-    report is recorded; an unmappable reference fails the build rather than producing a dead rule).
-    Returns 202 with a job id -- poll GET /jobs/{job_id} until status is 'completed' (success) or
-    'failed'. The domain status also moves from 'building' to 'active' (success) or the terminal 'error'
-    (failure); on failure the job's error_message carries an actionable reason. The generated
-    constraints become executable symbolic rules automatically when a platform is built. Optionally
-    accepts a JSON body {\"relations\": [{\"name\", \"join_key\", \"columns\": [{\"name\", \"type\",
-    \"enum_values\"?}]}]} declaring certified RELATIONS: the builder then authors `existsRelated` rules
-    over them (e.g. \"X when there exists a related <relation> in the same <join_key> whose <col> is
-    <val>\"), and attached rows are supplied per query via platforms.query(relations=...).
+    report is recorded; an unmappable reference fails the build). Returns 202 with a job id -- poll GET
+    /jobs/{job_id} until status is 'completed' (success) or 'failed'. The domain status also moves from
+    'building' to 'active' (success) or the terminal 'error' (failure); on failure the job's
+    error_message carries an actionable reason. The generated constraints become executable symbolic
+    rules automatically when a platform is built. Optionally accepts a JSON body {\"relations\":
+    [{\"name\", \"join_key\", \"columns\": [{\"name\", \"type\", \"enum_values\"?}]}]} declaring
+    certified RELATIONS: the builder then authors `existsRelated` rules over them (e.g. \"X when there
+    exists a related <relation> in the same <join_key> whose <col> is <val>\"), and attached rows are
+    supplied per query via platforms.query(relations=...).
 
     Args:
         id (int): Resource ID
@@ -146,15 +146,15 @@ async def asyncio_detailed(
     columns of the attached dataset. A dataset is REQUIRED: upload data to the domain first (returns 400
     otherwise). Rules are written against the real column vocabulary, and every field reference is
     validated to map to a column or an in-set derived head at creation time (a schema_reconciliation
-    report is recorded; an unmappable reference fails the build rather than producing a dead rule).
-    Returns 202 with a job id -- poll GET /jobs/{job_id} until status is 'completed' (success) or
-    'failed'. The domain status also moves from 'building' to 'active' (success) or the terminal 'error'
-    (failure); on failure the job's error_message carries an actionable reason. The generated
-    constraints become executable symbolic rules automatically when a platform is built. Optionally
-    accepts a JSON body {\"relations\": [{\"name\", \"join_key\", \"columns\": [{\"name\", \"type\",
-    \"enum_values\"?}]}]} declaring certified RELATIONS: the builder then authors `existsRelated` rules
-    over them (e.g. \"X when there exists a related <relation> in the same <join_key> whose <col> is
-    <val>\"), and attached rows are supplied per query via platforms.query(relations=...).
+    report is recorded; an unmappable reference fails the build). Returns 202 with a job id -- poll GET
+    /jobs/{job_id} until status is 'completed' (success) or 'failed'. The domain status also moves from
+    'building' to 'active' (success) or the terminal 'error' (failure); on failure the job's
+    error_message carries an actionable reason. The generated constraints become executable symbolic
+    rules automatically when a platform is built. Optionally accepts a JSON body {\"relations\":
+    [{\"name\", \"join_key\", \"columns\": [{\"name\", \"type\", \"enum_values\"?}]}]} declaring
+    certified RELATIONS: the builder then authors `existsRelated` rules over them (e.g. \"X when there
+    exists a related <relation> in the same <join_key> whose <col> is <val>\"), and attached rows are
+    supplied per query via platforms.query(relations=...).
 
     Args:
         id (int): Resource ID
@@ -187,15 +187,15 @@ async def asyncio(
     columns of the attached dataset. A dataset is REQUIRED: upload data to the domain first (returns 400
     otherwise). Rules are written against the real column vocabulary, and every field reference is
     validated to map to a column or an in-set derived head at creation time (a schema_reconciliation
-    report is recorded; an unmappable reference fails the build rather than producing a dead rule).
-    Returns 202 with a job id -- poll GET /jobs/{job_id} until status is 'completed' (success) or
-    'failed'. The domain status also moves from 'building' to 'active' (success) or the terminal 'error'
-    (failure); on failure the job's error_message carries an actionable reason. The generated
-    constraints become executable symbolic rules automatically when a platform is built. Optionally
-    accepts a JSON body {\"relations\": [{\"name\", \"join_key\", \"columns\": [{\"name\", \"type\",
-    \"enum_values\"?}]}]} declaring certified RELATIONS: the builder then authors `existsRelated` rules
-    over them (e.g. \"X when there exists a related <relation> in the same <join_key> whose <col> is
-    <val>\"), and attached rows are supplied per query via platforms.query(relations=...).
+    report is recorded; an unmappable reference fails the build). Returns 202 with a job id -- poll GET
+    /jobs/{job_id} until status is 'completed' (success) or 'failed'. The domain status also moves from
+    'building' to 'active' (success) or the terminal 'error' (failure); on failure the job's
+    error_message carries an actionable reason. The generated constraints become executable symbolic
+    rules automatically when a platform is built. Optionally accepts a JSON body {\"relations\":
+    [{\"name\", \"join_key\", \"columns\": [{\"name\", \"type\", \"enum_values\"?}]}]} declaring
+    certified RELATIONS: the builder then authors `existsRelated` rules over them (e.g. \"X when there
+    exists a related <relation> in the same <join_key> whose <col> is <val>\"), and attached rows are
+    supplied per query via platforms.query(relations=...).
 
     Args:
         id (int): Resource ID

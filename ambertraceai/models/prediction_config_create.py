@@ -43,9 +43,8 @@ class PredictionConfigCreate:
                 core_columns, target_field, or time_index_field) are dropped one at a time until the bar is met. The reduced
                 feature set is persisted to feature_fields and a reduction manifest (dropped columns + before/after usable rows)
                 is returned on the train 202 body and readable back on the config. If the bar is UNREACHABLE even after dropping
-                every auxiliary column, the 409 is still returned (fail-closed — this never trains on a sub-bar panel and never
-                fills/fabricates values to meet the bar). Default False: old 409-only behaviour, byte-identical when unset.
-                Default: False.
+                every auxiliary column, the 409 is still returned (this never trains on a sub-bar panel and never
+                fills/fabricates values to meet the bar). Default False: the 409 is returned. Default: False.
             autoregressive (str | Unset): Autoregression control (timeseries mode only) — how much the forecast may rely on
                 the TARGET's own recent values. Plain-language framing: 'none' = Drivers only (default — no target-derived
                 lag/roc/rolling features; explain purely through the other indicators); 'limited' = Drivers + a little history
@@ -97,8 +96,7 @@ class PredictionConfigCreate:
             min_rows (int | None | Unset): Minimum post-warmup row count required for training (sufficiency gate).  When
                 set, the train endpoint checks the ACTUAL row count after feature engineering (lag/rolling dropna) and returns a
                 structured HTTP 409 sufficiency_gate_failed if the data falls short.  The 409 payload names the shortfall and
-                the recovery_groups cut-list from the panel report.  None (the default) disables the gate — old path byte-
-                identical.
+                the recovery_groups cut-list from the panel report.  None (the default) disables the gate.
             mode (str | Unset): Prediction mode. 'timeseries' learns temporal patterns (lags, rolling windows, seasonality)
                 and forecasts future values. 'cross_sectional' treats each row independently and learns a direct feature-to-
                 target mapping. Default: 'timeseries'. Default: 'timeseries'.
@@ -116,16 +114,15 @@ class PredictionConfigCreate:
                 confidence; set > 0 to distinguish strong vs weak neural predictions). Default: 0.0.
             objective (None | PredictionConfigCreateObjectiveType0 | Unset): Optimisation objective. Governs rule
                 acceptance, neural-tier model selection, and greedy forward selection. Default: 'sharpe_ratio' when frequency is
-                declared, 'skill_vs_persistence' otherwise. Options: 'sharpe_ratio' (annualised Sharpe of directional PnL),
-                'directional_pnl' (cumulative directional PnL on holdout), 'hit_rate' (directional hit rate excluding zero-move
-                periods), 'skill_vs_persistence' (forecast skill vs naive persist-last-value), 'rmse' / 'mae' (minimise holdout
-                error), 'r_squared' (maximise holdout R2); cross_sectional configs default to 'rmse'. Trading objectives require
-                a frequency for annualisation.
-            regime_platform_id (int | None | Unset): ID of a Decisions platform (same org) that classifies macro regimes. At
-                build time the panel is batch-classified via this platform and regime labels are injected as one-hot dummy
-                features (regime_<label>). The symbolic forecaster can then learn regime-conditional rules. At forecast time a
-                live single-classify of the current observation is performed and the regime provenance (label + proof
-                certificate) is returned on the payload. Null (default) = no regime conditioning.
+                declared, 'rmse' otherwise. Options: 'sharpe_ratio' (annualised Sharpe of directional PnL), 'directional_pnl'
+                (cumulative directional PnL on holdout), 'hit_rate' (directional hit rate excluding zero-move periods),
+                'skill_vs_persistence' (forecast skill vs naive persist-last-value), 'rmse' / 'mae' (minimise holdout error),
+                'r_squared' (maximise holdout R2); cross_sectional configs default to 'rmse'. Trading objectives require a
+                frequency for annualisation.
+            regime_platform_id (int | None | Unset): ID of a Decisions platform (same org) that classifies macro regimes.
+                Regime labels become one-hot features (regime_<label>) so the symbolic forecaster can learn regime-conditional
+                rules; the regime provenance (label + proof certificate) is returned on the forecast payload. Null (default) =
+                no regime conditioning.
             target_transform (None | str | Unset): Top-level shorthand for feature_config['target_transform'] (timeseries
                 mode only). One of 'auto' (the default when omitted) | 'none' | 'difference'; an unknown value is rejected with
                 422 naming the valid set. Equivalent to nesting the same value under feature_config — when BOTH are supplied the

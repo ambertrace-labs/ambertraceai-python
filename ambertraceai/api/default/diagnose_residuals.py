@@ -71,14 +71,13 @@ def sync_detailed(
 ) -> Response[list[ValidationErrorModel]]:
     """Residual breach diagnosis — drift vs correction
 
-     Diagnoses a significant residual on a symbolic forecast and calls drift vs correction. Computes
-    residual = actual - value, standardises it (z = residual / model error), and when |z| > k attributes
-    the miss: a DECAYED driver that pointed away from where the target went => drift (stale driver
-    dragged the forecast the wrong way; residual likely to keep widening); the still-reliable drivers
-    point counter to the realised move => correction (target dislocated; residual likely to tighten).
-    Supply a stored forecast_id OR an explicit value+actual pair. The decayed/stable drivers and their
-    sensitivity history are returned as evidence — a hypothesis, not a guarantee. Feature-flagged
-    (preview capability, enabled per-deployment); 404 when not enabled on your deployment.
+     Diagnoses a significant residual on a symbolic forecast and calls drift vs correction when the
+    residual (actual - value) is significant relative to the model error: drift (a stale driver pulled
+    the forecast the wrong way; the residual is likely to keep widening) or correction (the target
+    dislocated; the residual is likely to tighten). Supply a stored forecast_id OR an explicit
+    value+actual pair. The decayed/stable drivers and their sensitivity history are returned as evidence
+    — a hypothesis, not a guarantee. Feature-flagged (preview capability, enabled per-deployment); 404
+    when not enabled on your deployment.
 
     Args:
         id (int): Resource ID
@@ -118,14 +117,13 @@ def sync(
 ) -> list[ValidationErrorModel] | None:
     """Residual breach diagnosis — drift vs correction
 
-     Diagnoses a significant residual on a symbolic forecast and calls drift vs correction. Computes
-    residual = actual - value, standardises it (z = residual / model error), and when |z| > k attributes
-    the miss: a DECAYED driver that pointed away from where the target went => drift (stale driver
-    dragged the forecast the wrong way; residual likely to keep widening); the still-reliable drivers
-    point counter to the realised move => correction (target dislocated; residual likely to tighten).
-    Supply a stored forecast_id OR an explicit value+actual pair. The decayed/stable drivers and their
-    sensitivity history are returned as evidence — a hypothesis, not a guarantee. Feature-flagged
-    (preview capability, enabled per-deployment); 404 when not enabled on your deployment.
+     Diagnoses a significant residual on a symbolic forecast and calls drift vs correction when the
+    residual (actual - value) is significant relative to the model error: drift (a stale driver pulled
+    the forecast the wrong way; the residual is likely to keep widening) or correction (the target
+    dislocated; the residual is likely to tighten). Supply a stored forecast_id OR an explicit
+    value+actual pair. The decayed/stable drivers and their sensitivity history are returned as evidence
+    — a hypothesis, not a guarantee. Feature-flagged (preview capability, enabled per-deployment); 404
+    when not enabled on your deployment.
 
     Args:
         id (int): Resource ID
@@ -160,14 +158,13 @@ async def asyncio_detailed(
 ) -> Response[list[ValidationErrorModel]]:
     """Residual breach diagnosis — drift vs correction
 
-     Diagnoses a significant residual on a symbolic forecast and calls drift vs correction. Computes
-    residual = actual - value, standardises it (z = residual / model error), and when |z| > k attributes
-    the miss: a DECAYED driver that pointed away from where the target went => drift (stale driver
-    dragged the forecast the wrong way; residual likely to keep widening); the still-reliable drivers
-    point counter to the realised move => correction (target dislocated; residual likely to tighten).
-    Supply a stored forecast_id OR an explicit value+actual pair. The decayed/stable drivers and their
-    sensitivity history are returned as evidence — a hypothesis, not a guarantee. Feature-flagged
-    (preview capability, enabled per-deployment); 404 when not enabled on your deployment.
+     Diagnoses a significant residual on a symbolic forecast and calls drift vs correction when the
+    residual (actual - value) is significant relative to the model error: drift (a stale driver pulled
+    the forecast the wrong way; the residual is likely to keep widening) or correction (the target
+    dislocated; the residual is likely to tighten). Supply a stored forecast_id OR an explicit
+    value+actual pair. The decayed/stable drivers and their sensitivity history are returned as evidence
+    — a hypothesis, not a guarantee. Feature-flagged (preview capability, enabled per-deployment); 404
+    when not enabled on your deployment.
 
     Args:
         id (int): Resource ID
@@ -205,14 +202,13 @@ async def asyncio(
 ) -> list[ValidationErrorModel] | None:
     """Residual breach diagnosis — drift vs correction
 
-     Diagnoses a significant residual on a symbolic forecast and calls drift vs correction. Computes
-    residual = actual - value, standardises it (z = residual / model error), and when |z| > k attributes
-    the miss: a DECAYED driver that pointed away from where the target went => drift (stale driver
-    dragged the forecast the wrong way; residual likely to keep widening); the still-reliable drivers
-    point counter to the realised move => correction (target dislocated; residual likely to tighten).
-    Supply a stored forecast_id OR an explicit value+actual pair. The decayed/stable drivers and their
-    sensitivity history are returned as evidence — a hypothesis, not a guarantee. Feature-flagged
-    (preview capability, enabled per-deployment); 404 when not enabled on your deployment.
+     Diagnoses a significant residual on a symbolic forecast and calls drift vs correction when the
+    residual (actual - value) is significant relative to the model error: drift (a stale driver pulled
+    the forecast the wrong way; the residual is likely to keep widening) or correction (the target
+    dislocated; the residual is likely to tighten). Supply a stored forecast_id OR an explicit
+    value+actual pair. The decayed/stable drivers and their sensitivity history are returned as evidence
+    — a hypothesis, not a guarantee. Feature-flagged (preview capability, enabled per-deployment); 404
+    when not enabled on your deployment.
 
     Args:
         id (int): Resource ID

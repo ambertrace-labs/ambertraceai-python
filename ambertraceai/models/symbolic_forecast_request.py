@@ -19,31 +19,22 @@ T = TypeVar("T", bound="SymbolicForecastRequest")
 class SymbolicForecastRequest:
     """Request body for the symbolic-forecast "why" endpoint.
 
-    Runs a STANDALONE, fully-transparent symbolic forecaster over the prediction
-    config's dataset: it returns an ordered list of driver explanations (the WHY)
-    over the dataset's REAL features, so the response carries an actionable
-    *why* (the ordered drivers + their fitted contributions + reliability),
-    not just a number. With ``verified=true`` the
-    active-driver set is run through the verified kernel and each driver is
-    stamped ``proof_checked``.
+    Returns the forecast with an ordered list of driver explanations (the WHY):
+    the drivers, their fitted contributions, and reliability. With
+    ``verified=true`` each driver is stamped ``proof_checked``.
 
         Attributes:
             prediction_config_id (int): ID of a prediction config on this platform. The config supplies the target_field,
                 time_index_field, horizon, and feature_fields the forecaster fits over. The config need NOT be trained (the
                 symbolic forecaster is independent of the trained neural model).
             as_of (None | str | Unset): The forecast period — the ALIGNMENT KEY every consuming decision must share. A
-                downstream decision fanning in several predictions fails closed on a mismatched-period or missing named model.
+                downstream decision fanning in several predictions is refused on a mismatched-period or missing named model.
                 Free-form period label (e.g. an ISO date '2026-06-30' or a period tag).
-            compact_certification (bool | Unset): Payload slimming, COMPACT BY DEFAULT as of 0.19.0 (the breaking flip
-                announced in 0.18.0). When true (the DEFAULT), the top-level 'why_certification' per-feature 'certified_facts'
-                list (one certificate per engineered feature — ~124 KB for a wide panel) is REPLACED by a compact
-                'certification_summary' {proof_checked, n_certified, n_rejected, min_confidence}; proof_ref + the proof summary
-                are retained, and the full list stays retrievable from the persisted record store by (model_id, as_of). Pass
-                compact_certification=False to opt BACK IN to the full 'certified_facts' list at the top level. The embedded
-                'prediction_record.why_certification' ALWAYS carries the compact handle form (proof_checked + proof_summary +
-                certification_summary) regardless of this flag — the record is a proof-carrying handle, not a second copy of the
-                fact list (double-embed de-dup); a downstream decision re-checks the handle, never the embedded facts. Default:
-                True.
+            compact_certification (bool | Unset): Compact by default. When true (the default), the top-level
+                'why_certification' carries a compact 'certification_summary' {proof_checked, n_certified, n_rejected,
+                min_confidence} instead of the per-feature 'certified_facts' list; the full list stays retrievable by (model_id,
+                as_of). Pass compact_certification=False to return the full 'certified_facts' list. The embedded
+                'prediction_record.why_certification' always carries the compact form. Default: True.
             entity (None | str | Unset): Optional join key on the PredictionRecord (entity).
             feature_overrides (None | SymbolicForecastRequestFeatureOverridesType0 | Unset): Optional map of raw column name
                 -> what-if value applied to the most recent row before composing the forecast (e.g. {'inflation': 5.0}). Lets a
@@ -54,18 +45,16 @@ class SymbolicForecastRequest:
                 to launch a fresh run alongside, or after cancelling, a stalled one (POST /jobs/{id}/cancel). Not part of the
                 request identity. Default: False.
             include_fitted_series (bool | Unset): When true, ALSO return the backtest's per-period fitted-vs-actual
-                TIMESERIES under 'fitted_series' so a consumer can chart actual vs symbolic-rules-fitted over history. This is
-                the SAME walk the skill_vs_persistence metric is computed from — no extra fit. Each point is {index
-                (date/position of the realised period), actual (observed value), predicted (the fitted model value), persistence
-                (the predict-last-level baseline)}. HONEST LABEL: the series 'basis' is 'walk_forward_out_of_sample_one_step' —
-                the drivers were induced + accepted on the FIT window only and held FROZEN across the holdout, so each period's
-                prediction never saw that period's outcome (the rigorous out-of-sample fit, NOT an in-sample fit). For a
-                cross_sectional config rows are independent: the basis is 'k_fold_cross_validation' (one held-out K-fold fold;
-                no lag/rolling drivers, no persistence, skill_vs_persistence is null). The response also carries a
-                'coverage_certificate' whose TOTALITY claim (every holdout point served by a named tier with a finite value) is
-                KERNEL-CERTIFIED: 'proof_ref' carries the trusted symbolic kernel's verdict with claim='coverage_totality' — an
-                uncovered point fails the proof closed. Values remain fitted-not-proven. Off by default so the standard response
-                is not bloated. Default: False.
+                TIMESERIES under 'fitted_series' so a consumer can chart actual vs symbolic-rules-fitted over history. Each
+                point is {index (date/position of the realised period), actual (observed value), predicted (the fitted model
+                value), persistence (the predict-last-level baseline)}. The series 'basis' is
+                'walk_forward_out_of_sample_one_step' — each period's prediction never saw that period's outcome (out-of-sample,
+                not an in-sample fit). For a cross_sectional config rows are independent: the basis is 'k_fold_cross_validation'
+                (one held-out K-fold fold; no lag/rolling drivers, no persistence, skill_vs_persistence is null). The response
+                also carries a 'coverage_certificate' whose TOTALITY claim (every holdout point served by a named tier with a
+                finite value) is KERNEL-CERTIFIED: 'proof_ref' carries the trusted symbolic kernel's verdict with
+                claim='coverage_totality' — an uncovered point is rejected. Values remain fitted-not-proven. Off by default so
+                the standard response is not bloated. Default: False.
             period (None | str | Unset): Optional join key on the PredictionRecord (period).
             prediction_model_id (None | str | Unset): Stable id for the emitted PredictionRecord (defaults to
                 prediction_name / target_field). Used with as_of as the persisted-record key.

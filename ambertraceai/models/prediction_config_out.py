@@ -64,8 +64,7 @@ class PredictionConfigOut:
             >= tau are labelled 'neural_scored'; below tau they are labelled 'neural_weak' and still served. Default 0.0.
             Default: 0.0.
         objective (None | PredictionConfigOutObjectiveType0 | Unset): Optimisation objective. Governs rule acceptance
-            and neural-tier model selection. Default: 'sharpe_ratio' when frequency is declared, 'skill_vs_persistence'
-            otherwise.
+            and neural-tier model selection. Default: 'sharpe_ratio' when frequency is declared, 'rmse' otherwise.
         output_space (None | str | Unset): Item 6 — the space predict() 'value' will be in given the resolved transform:
             'level' (transform 'none' — value is a level) or 'change' (a differencing transform — predict() reconstructs to
             a level when history is available; see the predict response's 'value_space'). 'unknown (auto — resolved at train

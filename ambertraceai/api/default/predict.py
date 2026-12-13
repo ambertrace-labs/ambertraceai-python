@@ -77,13 +77,12 @@ def sync_detailed(
 ) -> Response[PredictionOut | list[ValidationErrorModel]]:
     r"""Run prediction
 
-     Runs the full neurosymbolic prediction pipeline: loads the active trained model, builds features
-    from the latest data plus any feature_overrides, generates a point prediction with confidence
-    interval, applies symbolic rules (adjustment rules shift the prediction, constraint rules enforce
-    hard bounds), and optionally generates an explanation. feature_overrides accepts raw column names
-    (e.g. {'FEDFUNDS': 3.0}). For time-series models, overrides are injected into the raw data and
-    propagated through engineered features (lags, rolling means). For cross-sectional models, overrides
-    directly set input features. The config must have status 'trained'. Returns 409 otherwise.
+     Returns a point prediction with confidence interval from the active trained model, adjusted by the
+    platform's symbolic rules (adjustment rules shift the prediction, constraint rules enforce hard
+    bounds), and optionally an explanation. feature_overrides accepts raw column names (e.g.
+    {'FEDFUNDS': 3.0}) for what-if predictions; for time-series models an override also flows into the
+    derived lag and rolling features, for cross-sectional models it sets the input feature directly. The
+    config must have status 'trained'. Returns 409 otherwise.
 
     Capability gating: requires the \"predictions\" capability (see GET /api/v1/capabilities). Returns
     403 capability_disabled when the capability is not enabled for the org.
@@ -135,13 +134,12 @@ def sync(
 ) -> PredictionOut | list[ValidationErrorModel] | None:
     r"""Run prediction
 
-     Runs the full neurosymbolic prediction pipeline: loads the active trained model, builds features
-    from the latest data plus any feature_overrides, generates a point prediction with confidence
-    interval, applies symbolic rules (adjustment rules shift the prediction, constraint rules enforce
-    hard bounds), and optionally generates an explanation. feature_overrides accepts raw column names
-    (e.g. {'FEDFUNDS': 3.0}). For time-series models, overrides are injected into the raw data and
-    propagated through engineered features (lags, rolling means). For cross-sectional models, overrides
-    directly set input features. The config must have status 'trained'. Returns 409 otherwise.
+     Returns a point prediction with confidence interval from the active trained model, adjusted by the
+    platform's symbolic rules (adjustment rules shift the prediction, constraint rules enforce hard
+    bounds), and optionally an explanation. feature_overrides accepts raw column names (e.g.
+    {'FEDFUNDS': 3.0}) for what-if predictions; for time-series models an override also flows into the
+    derived lag and rolling features, for cross-sectional models it sets the input feature directly. The
+    config must have status 'trained'. Returns 409 otherwise.
 
     Capability gating: requires the \"predictions\" capability (see GET /api/v1/capabilities). Returns
     403 capability_disabled when the capability is not enabled for the org.
@@ -188,13 +186,12 @@ async def asyncio_detailed(
 ) -> Response[PredictionOut | list[ValidationErrorModel]]:
     r"""Run prediction
 
-     Runs the full neurosymbolic prediction pipeline: loads the active trained model, builds features
-    from the latest data plus any feature_overrides, generates a point prediction with confidence
-    interval, applies symbolic rules (adjustment rules shift the prediction, constraint rules enforce
-    hard bounds), and optionally generates an explanation. feature_overrides accepts raw column names
-    (e.g. {'FEDFUNDS': 3.0}). For time-series models, overrides are injected into the raw data and
-    propagated through engineered features (lags, rolling means). For cross-sectional models, overrides
-    directly set input features. The config must have status 'trained'. Returns 409 otherwise.
+     Returns a point prediction with confidence interval from the active trained model, adjusted by the
+    platform's symbolic rules (adjustment rules shift the prediction, constraint rules enforce hard
+    bounds), and optionally an explanation. feature_overrides accepts raw column names (e.g.
+    {'FEDFUNDS': 3.0}) for what-if predictions; for time-series models an override also flows into the
+    derived lag and rolling features, for cross-sectional models it sets the input feature directly. The
+    config must have status 'trained'. Returns 409 otherwise.
 
     Capability gating: requires the \"predictions\" capability (see GET /api/v1/capabilities). Returns
     403 capability_disabled when the capability is not enabled for the org.
@@ -244,13 +241,12 @@ async def asyncio(
 ) -> PredictionOut | list[ValidationErrorModel] | None:
     r"""Run prediction
 
-     Runs the full neurosymbolic prediction pipeline: loads the active trained model, builds features
-    from the latest data plus any feature_overrides, generates a point prediction with confidence
-    interval, applies symbolic rules (adjustment rules shift the prediction, constraint rules enforce
-    hard bounds), and optionally generates an explanation. feature_overrides accepts raw column names
-    (e.g. {'FEDFUNDS': 3.0}). For time-series models, overrides are injected into the raw data and
-    propagated through engineered features (lags, rolling means). For cross-sectional models, overrides
-    directly set input features. The config must have status 'trained'. Returns 409 otherwise.
+     Returns a point prediction with confidence interval from the active trained model, adjusted by the
+    platform's symbolic rules (adjustment rules shift the prediction, constraint rules enforce hard
+    bounds), and optionally an explanation. feature_overrides accepts raw column names (e.g.
+    {'FEDFUNDS': 3.0}) for what-if predictions; for time-series models an override also flows into the
+    derived lag and rolling features, for cross-sectional models it sets the input feature directly. The
+    config must have status 'trained'. Returns 409 otherwise.
 
     Capability gating: requires the \"predictions\" capability (see GET /api/v1/capabilities). Returns
     403 capability_disabled when the capability is not enabled for the org.

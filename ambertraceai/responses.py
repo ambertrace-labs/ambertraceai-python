@@ -102,7 +102,11 @@ class DecisionTableCheckItem(TypedDict, total=False):
     description never mentions) or ``"C9"`` / ``kind == "claim_contradicted"`` (the
     description's "otherwise" claim contradicts the decisions the built table serves
     over your ingested rows; carries ``sentence``, ``row`` and ``witnesses`` --
-    ``[{"row": {...}, "served": "<label>"}]``). ``message`` names the value /
+    ``[{"row": {...}, "served": "<label>"}]``). A C4 entry with
+    ``kind == "ambiguous_otherwise"`` is a non-blocking ambiguity advisory: a
+    description sentence whose default the gate had to interpret (``case`` is
+    ``"scoped_otherwise"``, ``"multiple_residuals"`` or ``"no_stated_default"``);
+    it carries ``sentence``, ``interpretation`` and ``rephrase``. ``message`` names the value /
     sentence / field / row. Only C2 (and an invalid stored table) blocks the
     pre-build checks; C9 REFUSES the build itself when the refusal is
     enabled on your deployment (the refusal message carries the same
@@ -117,6 +121,9 @@ class DecisionTableCheckItem(TypedDict, total=False):
     sentence: str
     relation: str
     claim_kind: str
+    case: str
+    interpretation: str
+    rephrase: str
     witnesses: list[JsonDict]
 
 
@@ -369,10 +376,10 @@ class JobOut(TypedDict, total=False):
     id: Required[int]
     status: Required[str]
     type: str  # the OpenAPI model exposes ``type_``; the JSON key is ``type``
-    progress: int | None
-    step: str | None
+    progress: int | None  # 0-100; rises while the job runs
+    step: str | None  # current milestone label, e.g. "fitting_symbolic"
     error_message: str | None
-    result: JobResult | None
+    result: JobResult | None  # None on a slim poll (``include_result=False``)
     created_at: str | None
     updated_at: str | None
 
