@@ -4,12 +4,12 @@ Builds a verified platform with ``require_confidence=True`` and demonstrates:
 
 1. A fact carrier ``{"value": <v>, "confidence": <c>}`` where ``c >= tau``
    certifies normally (``proof_checked: true``).
-2. A sub-tau carrier is REFUSED -- the whole decision fails closed
+2. A sub-tau carrier is REFUSED -- the whole decision is refused
    (HTTP 503, ``rejected_facts`` in the body).
 3. The companion EDB atom ``{field}__confidence`` lets a rule reason
    over the stated confidence directly.
 4. A bare scalar sent to a ``require_confidence`` platform is refused
-   (fail-closed on absent confidence).
+   (deny-on-failure on absent confidence).
 5. A confidence carrier sent to a NON-verified platform is rejected
    with a clear error (fail-loud, not a silent no-op).
 

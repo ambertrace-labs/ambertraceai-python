@@ -22,7 +22,7 @@ example that shows it). If you're unsure whether something is `author()`,
 | N-class / multi-class classifier (decision = winning label) | `domains.build_ontology` → `platforms.create(verified_profile=True)` → `platforms.query` — **NOT `author()`** | 38 |
 | Decision Table — declare your decision outcomes (labels, order, default, permits, data `values`); `permitted` / `decision` / `status` on every verdict | `domains.set_decision_table(id, table)` (or `domains.create(decision_table=…)` / `agent_policy.author(text, decision_table=…)`); the platform PROPOSES one from your data — read it, its `provenance` and consistency checks with `datasets.quality(id)["decision_table"]` | 71, 68, 27, 19, 38 |
 | Build a VERIFIED platform | `platforms.create(verified_profile=True, verified_min_confidence=…, invariant_manifest=…)` | 10, 11, 14 |
-| Open-textured SCORED determination (an LLM-τ score for a judgment predicate deduction can't decide) | `platforms.create(scored_determinations={…})` — the platform's own runtime LLM scores the predicate; admitted as a τ-gated fact (≥τ supports a permit; sub-τ / abstain / OOD → escalate). SERVER-computed, deductive-first, fail-closed | 41 |
+| Open-textured SCORED determination (an LLM-τ score for a judgment predicate deduction can't decide) | `platforms.create(scored_determinations={…})` — the platform's own runtime LLM scores the predicate; admitted as a τ-gated fact (≥τ supports a permit; sub-τ / abstain / OOD → escalate). SERVER-computed, deductive-first, deny-on-failure | 41 |
 | Cross-domain cueing / relational join inside the proof | `build_ontology(relations=…)` + `platforms.query(relations=…)` (`existsRelated`) | 31 |
 | Prediction → Decision (verified forecast feeds a decision, by reference) | `predictions.symbolic_forecast(verified=True, …)` → `platforms.query(predictions={role: {model_id, as_of}})` | 36, 37 |
 | Prediction → Decision INTO the Agent Policy Gate | `predictions.symbolic_forecast(verified=True)` → `agent_policy.authorize_action(predictions={role: {…}})` | 25, 28 |
@@ -303,7 +303,7 @@ attached related facts. On a verified platform the kernel folds those related ro
 **inside the proof** — an aggregate (`count`/`sum`) or existential (`existsRelated`)
 `derive` rule joins them on a declared join key and its derived flag feeds the
 decision. Every related row is certified per-cell at the platform's confidence
-threshold; if any row is rejected the query fails **closed**. When an existential
+threshold; if any row is rejected the query is refused. When an existential
 cue fires, the matched rows are surfaced under
 `explanation["relation_provenance"][<derived_field>]`.
 
@@ -329,7 +329,7 @@ The join is thus verified, not caller-asserted.
 
 Write the rules an AI agent must obey in **plain English**; Ambertrace compiles
 them to a verified policy and **proves every proposed tool-call permit/deny** —
-fail-closed, with a machine-checked proof. You author *English* and read back the admitted rules (also in English)
+denied on failure, with a machine-checked proof. You author *English* and read back the admitted rules (also in English)
 plus a permit/deny verdict with its proof; the compiled form stays internal.
 
 The gate is a preview capability, enabled per-deployment (404 when not enabled on
@@ -341,7 +341,7 @@ reachable at `api.agent_policy.*`:
 | `author(policy_text, *, decision_table=None)` | Compile an English policy into a verified gate over a Decision Table (default: the binary `{permit, deny}`; declare `escalate` / `hold` / … rows to keep an open outcome vocabulary); returns `{platform, admitted, rejected, policy_text, decision_table, warnings, unreached_rows}` |
 | `status()` | The live gate: active policy, admitted controls (English), the declared `input_fields` an action must supply, and advisory `findings`. Findings are computed when the policy is compiled, not on read: `findings_compiled_at` / `findings_compiler_build` / `running_build` say when and by which build, and `findings_stale` is `True` after a platform deploy — re-run `author(policy_text)` to regenerate them (a fix to the probe check, e.g. false `V6_probe_mismatch` on multi-action gates, only reaches an existing policy that way) |
 | `examples()` | The built-in example-policy library (`[{id, domain_label, title, policy_text, try_hint}, ...]`) — ready-to-author policies |
-| `authorize_action(platform_id, *, tool, args, context, relations, predictions)` | Gate ONE proposed tool-call — permit/deny **with proof**. `relations` supplies a per-request set (e.g. quorum sign-offs); `predictions={role: {model_id, as_of}}` fans a verified forecast in (fail-closed) |
+| `authorize_action(platform_id, *, tool, args, context, relations, predictions)` | Gate ONE proposed tool-call — permit/deny **with proof**. `relations` supplies a per-request set (e.g. quorum sign-offs); `predictions={role: {model_id, as_of}}` fans a verified forecast in (deny-on-failure) |
 | `create_session(*, platform_id, goal)` | Open a mediated session (the gate is the sole executor) for a cumulative obligation |
 | `step(session_id, *, tool, args, context)` | Mediate one action in a session: gate → execute-on-permit / block-on-deny |
 | `get_session(session_id)` | Fetch a session and its full mediated step trace |
@@ -483,7 +483,7 @@ fc = api.predictions.symbolic_forecast(platform_id, prediction_config_id=config[
 fc["forecast"], fc["why"]   # each why-entry: driver, direction, contribution, base_features
 # `prediction_record` is the canonical LEVEL-space, ready-to-persist output. Its
 # `probability` is a CERTIFIED, calibrated probability — but only non-null with
-# verified=True AND an in-regime calibration; otherwise it fails closed to None
+# verified=True AND an in-regime calibration; otherwise it returns None
 # (`probability_certified=False`). Never treat a None probability as "confident".
 
 # 4) Neural vs neurosymbolic — does the symbolic layer earn its place? (async; polled)
@@ -580,14 +580,14 @@ api.agent_policy.authorize_action(
 
 The admitted facts are keyed `<role>.<field>`: `<role>.value`, `<role>.probability`
 (only if the record's probability certified), and `<role>.fired.<signal>` per fired
-signal. **FAIL-CLOSED:** a reference that is missing / not `proof_checked` /
+signal. **DENY-ON-FAILURE:** a reference that is missing / not `proof_checked` /
 `as_of`-mismatched / (for probability) uncertified admits **no** fact — a rule
 reading it cannot fire a certified permit, so the decision **abstains** (a policy
 with an `escalate`/`refer` fallback routes there rather than approving on an
 uncertified or low-confidence forecast).
 
 **Graceful escalate — `predictions={role: {…, "mode": "non_fatal"}}`.** By default a
-failed reference fails the WHOLE query closed (503). Add `"mode": "non_fatal"` to a
+failed reference refuses the WHOLE query (503). Add `"mode": "non_fatal"` to a
 reference to instead let the query PROCEED on that reference's absence, so a
 lower-precedence `escalate`/`deny` rule can fire and return a certified `200` ("if
 the referenced determination isn't certified, escalate to a human" instead of 503).
@@ -967,7 +967,7 @@ except AmbertraceError as e:
     print(str(e))         # "Domain not found."
 ```
 
-When a verified `platforms.query` fails closed (the engine could not certify a
+When a verified `platforms.query` is refused (the engine could not certify a
 decision), the error carries machine-readable diagnostics so you don't have to
 string-parse the prose message:
 
@@ -1027,6 +1027,13 @@ Agent/LLM orientation: [`AGENTS.md`](AGENTS.md)
 ## Changelog
 
 ### Next release
+
+### 2.21.1
+
+- **Documentation clarity (continued).** Swept the remaining legacy "fail closed" wording from
+  the SDK's convenience layer, response models, examples, and README — replaced with the concrete
+  behaviour (`refused` / `denied` / `deny-on-failure`). No API, behaviour, or signature change; a
+  drop-in upgrade. (The `fail_closed` `decision_posture` value is unchanged.)
 
 ### 2.21.0
 
@@ -1253,7 +1260,7 @@ are refreshed to declare their tables.
 
 **`platforms.create(decision_posture=...)` — explicit no-verdict posture.** When
 a decision query is not covered by any fired rule, the platform ABSTAINS by
-default (fail-closed) rather than silently permitting. A platform opts into
+default (deny-on-failure) rather than silently permitting. A platform opts into
 permissive handling with `decision_posture="default_allow"` — declared
 explicitly per platform, never inferred from the table. New
 `74_decision_posture.py`.
@@ -1378,7 +1385,7 @@ code `forbidden` if the platform's datasets include data sourced from a connecto
 whose licence does not permit redistribution. This prevents silently re-serving
 licensed data downstream via the API. Check the connector's `redistributable`
 field via `connectors.list()` to determine which sources are permitted before
-building a platform. The gate is fail-closed: unknown connector types are treated
+building a platform. The gate is deny-on-failure: unknown connector types are treated
 as non-redistributable.
 
 **`explanation.confidence.decision_margin` now appears on verified (proof-checked)
@@ -1474,8 +1481,8 @@ already-rotated key raises `AmbertraceError` (409). Key listings now also carry
 
 ### 1.0.6 (shipped within 1.0.7 — never released standalone)
 
-**Structured `rejected_facts` on the fail-closed error body.** A verified
-`platforms.query` that fails closed (503) now carries a top-level, machine-readable
+**Structured `rejected_facts` on the refusal error body.** A verified
+`platforms.query` that is refused (503) now carries a top-level, machine-readable
 `rejected_facts` list — the typed `RejectedFact` = `{field, value, reasons}` — read via
 `AmbertraceError.rejected_facts`. Previously the 503 surfaced only the prose `details`
 block, so `AmbertraceError.rejected_facts` fell back to bare field-name strings, losing
@@ -1490,8 +1497,8 @@ pre-1.0.6 deployment the property still falls back to the `details` field names.
 compatible).** `platforms.query(predictions=…)` references gain an optional
 per-reference `"mode"`:
 
-- **`"mode": "fatal"` (default)** — unchanged: a failed reference fails the whole
-  query closed (503). Every existing caller keeps the strict fail-closed composition.
+- **`"mode": "fatal"` (default)** — unchanged: a failed reference refuses the whole
+  query (503). Every existing caller keeps the strict composition.
 - **`"mode": "non_fatal"`** — a failed reference admits no fact but the query PROCEEDS
   and decides over what remains, so a lower-precedence `escalate` / `deny` rule can
   fire on the ABSENCE of the basis and return a certified `200` (the "escalate to a
@@ -1521,10 +1528,10 @@ admits the result as a **confidence-carrying fact subject to τ** (`verified_min
 - `p < τ` **OR** an abstain / out-of-distribution / high scoring dispersion
   determination admits **no fact** → the request routes to **escalate**, never a permit.
 
-**DEDUCTIVE-FIRST + fail-closed.** The LLM-τ score fills ONLY the open-textured joint;
+**DEDUCTIVE-FIRST + deny-on-failure.** The LLM-τ score fills ONLY the open-textured joint;
 everywhere else, ordinary deduction governs. The score is **SERVER-computed** from the
 text — a caller cannot hand-set it. Its guarantee is **EMPIRICAL** (calibration-in-regime
-+ coherent-input + fail-closed-OOD) — honestly **weaker than the deductive kernel proofs**;
++ coherent-input + deny-on-failure-OOD) — honestly **weaker than the deductive kernel proofs**;
 use it exactly where deduction is silent. New runnable demo
 **`41_records_gate_scored_determination.py`** (Privacy Act routine-use compatibility gate):
 the same request shape PERMITS or ESCALATES purely on whether the compatibility score
@@ -1541,10 +1548,10 @@ first; this release names them and adds a gate so it can't recur.
   `query()` now documents (and takes explicit) `predictions={role: {"model_id",
   "as_of"}}`: reference a verified forecast this org already produced + persisted and
   the platform folds its certified `<role>.value` into the proof — BY REFERENCE,
-  never by value. **Fail-closed:** a missing / uncertified / mis-aligned reference
+  never by value. **Deny-on-failure:** a missing / uncertified / mis-aligned reference
   admits no fact, so the decision abstains rather than approving on an unproven (or
   low-confidence) forecast. `top_k` is now an explicit `query()` param too.
-- **`agent_policy.authorize_action(predictions=…)`.** The same fail-closed bridge,
+- **`agent_policy.authorize_action(predictions=…)`.** The same deny-on-failure bridge,
   now callable — the method previously had a fixed signature with no `predictions`
   param, so the backend fan-in was unreachable from the SDK.
 - **Agent Policy Gate temporal / sequencing obligations are documented + demoed.**
@@ -1671,7 +1678,7 @@ before/after and the escape hatch for each.
     `TimeoutError` on no forward progress — a change in `status` or `progress` —
     for N seconds), so a hung build is caught without a hand-rolled retry wrapper.
     The existing two-arg signature is unchanged.
-  - **Structured fail-closed query errors.** A verified `platforms.query` that
+  - **Structured query-refusal errors.** A verified `platforms.query` that
     can't certify now surfaces `missing_atoms`, `deciding_rule`, `rejected_facts`
     and `stalled_stage` on `AmbertraceError` (read off the error body; default
     `[]` / `None` when absent) — parity with `agent_policy.authorize_action`.
@@ -1684,7 +1691,7 @@ before/after and the escape hatch for each.
 
 - **Agent Policy Gate — documented + exampled.** The `api.agent_policy` resource
   (author an English governance policy, then prove every proposed agent action
-  permit/deny against it — fail-closed, with a machine-checked proof) is now fully
+  permit/deny against it — denied on failure, with a machine-checked proof) is now fully
   surfaced in the README (the [Agent Policy Gate](#agent-policy-gate-preview)
   section, the method table, and the obligation-class authoring contract) and in a
   new single-action worked example, `examples/27_agent_policy_gate.py` — author a

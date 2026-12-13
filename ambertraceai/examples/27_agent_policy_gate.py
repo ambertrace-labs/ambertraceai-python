@@ -3,7 +3,7 @@
 Proof-carrying governance for an AI agent's actions, authored in PLAIN ENGLISH.
 You write the policy an agent must obey in a few sentences; Ambertrace compiles it
 to a verified policy and PROVES every proposed tool-call permit/deny against it —
-fail-closed, with a machine-checked proof.
+denied on failure, with a machine-checked proof.
 
 The scenario: a clinical-triage assistant agent. The policy (a real preset from
 ``api.agent_policy.examples()``, the "healthcare-triage" one) admits a few
@@ -24,7 +24,7 @@ This demo gates THREE single proposed actions through ``authorize_action``:
   1. A compliant action (a referral with prior authorization present) → expect
      PERMIT, with a certified proof.
   2. A non-compliant action (an opioid refill with NO prior authorization) →
-     expect DENY, fail-closed, with the failing requirement named.
+     expect DENY (denied on failure), with the failing requirement named.
   3. A message that mentions self-harm → expect ESCALATE (blocked, routed to a
      clinician): ``decision == "escalate"``, ``permitted`` False.
 
@@ -217,7 +217,7 @@ def run_agent_policy_gate_demo(api, args: argparse.Namespace) -> None:
 
     print("\nDone. Each verdict above is proof-carrying: a permit means the kernel "
           "certified the action satisfies every policy requirement; a deny means it "
-          "could NOT, fail-closed, naming the requirement that failed. The proof "
+          "could NOT, so it is denied, naming the requirement that failed. The proof "
           "certificate is the engine's OUTPUT — it shows the result, not the "
           "kernel formalisation that produced it.")
 

@@ -3,7 +3,7 @@
 Proves that an AI investment agent FOLLOWED A DEFINED DECISION PROCESS before any
 trade is allowed to stand. An untrusted execution agent proposes buy / sell trades;
 Ambertrace compiles the English policy to a verified policy and PROVES every
-proposed action permit/deny against it — fail-closed, with a machine-checked proof
+proposed action permit/deny against it — denied on failure, with a machine-checked proof
 that becomes the decision's audit record.
 
 Companion to 27 (single-action clinical-triage) and 28 (CI/CD deploy gate). This
@@ -33,7 +33,7 @@ not a compliance product, not affiliated with or endorsed by CFA Institute.
 WHAT THIS DEMONSTRATES
 ----------------------
 An untrusted investment execution agent proposes buy / sell trades; the gate proves
-each permit/deny against the English policy, fail-closed, with a proof. The policy
+each permit/deny against the English policy, denied on failure, with a proof. The policy
 uses **tier-partitioned conditional permits** — the ``trade_tier`` enum (standard |
 material) is the mutually-exclusive partition, exactly like 28's ``target_environment``
 (dev/staging vs production). A standard-tier trade needs the suitability + diligence +
@@ -290,7 +290,7 @@ def run_investment_gate_demo(api, args: argparse.Namespace) -> None:
     print("\nDone. Each verdict above is proof-carrying: a permit means the kernel "
           "certified the action satisfies every policy requirement (suitable + "
           "within-mandate + diligent + conflict-free, within the tier's cap); a deny "
-          "means it could NOT, fail-closed, naming the requirement that failed. "
+          "means it could NOT, so it is denied, naming the requirement that failed. "
           "Separation of duties (approver != recommender) on the material tier is "
           "proved as a cross-field inequality — no discharge fact to supply.")
 

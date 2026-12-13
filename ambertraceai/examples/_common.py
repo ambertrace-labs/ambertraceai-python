@@ -583,8 +583,8 @@ def print_amber_report(report: dict[str, Any]) -> None:
 def query_and_report(api: AmbertraceAPI, platform_id: int, query: str) -> None:
     """Query a platform and print the Amber Report.
 
-    On a verified platform a query that can't be certified is fail-closed
-    refused (HTTP 503): we surface that as a verified outcome rather than
+    On a verified platform a query that can't be certified is refused
+    (HTTP 503): we surface that as a verified outcome rather than
     letting it abort the run.
     """
     try:
@@ -595,7 +595,7 @@ def query_and_report(api: AmbertraceAPI, platform_id: int, query: str) -> None:
         if fail_closed:
             print(f"\n{'=' * 70}\nAMBER REPORT\n{'=' * 70}")
             print(f"Query: {query}")
-            print("\n  [VERIFIED: fail-closed — the reasoning engine could not certify a")
+            print("\n  [VERIFIED: refused — the reasoning engine could not certify a")
             print(f"   result, so no answer was returned. ({exc})]")
             print("=" * 70)
             return

@@ -2,7 +2,7 @@
 
 Proof-carrying governance for an AI agent's actions, authored in **plain English**.
 You write the rules an agent must obey; Ambertrace compiles them to a *verified*
-policy and proves every proposed tool-call permit/deny against it — **fail-closed**,
+policy and proves every proposed tool-call permit/deny against it — **deny-on-failure**,
 with a machine-checked proof.
 
 Everything below is under `api.agent_policy.*`. For full runnable demos see
@@ -60,7 +60,7 @@ for r in result["rejected"]:   # anything OUTSIDE the verified fragment, WITH a 
 ```
 
 A requirement you expected but don't see in `admitted` will appear in `rejected` with
-*why* it fell outside the verified fragment. An empty/vacuous policy fails closed (422)
+*why* it fell outside the verified fragment. An empty/vacuous policy is refused (422)
 and leaves any existing gate unchanged.
 
 ### 1b. Declare more outcomes than permit/deny — the Decision Table
@@ -148,7 +148,7 @@ and retry) and `unavailable` means the engine could not run. Code that branched 
 `outcome == "indeterminate"` now branches on `status`.
 
 `args` are the action's intrinsic fields; pass ambient facts the policy reasons over
-as `context=` (args wins on a key collision). Fail-closed: a missing/rejected fact, a
+as `context=` (args wins on a key collision). Deny-on-failure: a missing/rejected fact, a
 proof-check failure, or an unavailable engine yields **no permit** — never default-allow.
 
 ---
@@ -184,7 +184,7 @@ for order in proposed_orders:
 2. **Always test the policy** — run a within-limit action (expect permit) **and** a
    breaching one (expect deny) before relying on it. The intent safeguard is
    review + test, not a fixed vocabulary.
-3. **Honour `input_fields`** — supply every declared fact; a missing fact fails closed.
+3. **Honour `input_fields`** — supply every declared fact; a missing fact is refused.
 4. **One-shot vs cumulative** — per-action → `authorize_action`; running total →
    `create_session` + `step`.
 

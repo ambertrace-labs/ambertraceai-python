@@ -118,7 +118,7 @@ diagnostics designed for programmatic retry:
 | `stalled_stage` | `string` | Pipeline stage that could not complete |
 | `unmappable_fields` | `list[str]` | Uploaded columns that could not be mapped to domain entities |
 
-These fields appear on both the 503 fail-closed error and the 200
+These fields appear on both the 503 error and the 200
 `explanation.rejected_facts` for partial rejections. The SDK surfaces them
 as attributes on `AmbertraceError` (e.g. `err.rejected_facts`,
 `err.stalled_stage`).

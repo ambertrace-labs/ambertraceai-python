@@ -21,12 +21,12 @@ hike nor a cut is warranted → HOLD. The forecasts genuinely drive it.
 
 TWO BRIDGE PATHS — prefer the NATIVE by-reference one
 -----------------------------------------------------
-* **NATIVE, fail-closed (recommended):** ``platforms.query(predictions={role:
+* **NATIVE, deny-on-failure (recommended):** ``platforms.query(predictions={role:
   {"model_id": ..., "as_of": ...}, ...})`` — reference ALL THREE verified forecasts
   by role; the decision platform fetches each org-persisted, trusted record and
   folds its certified ``<role>.value`` into the ONE proof. The caller supplies no
-  numbers. FAIL-CLOSED: if ANY referenced forecast is missing / uncertified /
-  mis-aligned, its fact is absent and the decision abstains (fails closed over a
+  numbers. DENY-ON-FAILURE: if ANY referenced forecast is missing / uncertified /
+  mis-aligned, its fact is absent and the decision abstains (denies over a
   partial fan-in). The decision domain must declare each fact as ``<role>.value``.
   See the ``query(predictions=...)`` docstring + the README bridge section.
 * **MANUAL / application-layer (what THIS demo runs, for illustration):** read each
@@ -236,7 +236,7 @@ def _forecast_one(api, args, key: str) -> float:
 
 def _decide(api, pid, facts, expected=None) -> str:
     # MANUAL bridge path (see the module docstring): the three forecast values are
-    # passed as plain `facts` scalars the CALLER supplies. The NATIVE, fail-closed
+    # passed as plain `facts` scalars the CALLER supplies. The NATIVE, deny-on-failure
     # path is `query(predictions={role: {"model_id": ..., "as_of": ...}, ...})`,
     # which references the platform-persisted verified forecasts by role so the
     # caller never supplies the numbers — prefer it when the decision domain
@@ -277,7 +277,7 @@ def run_multi_forecast_policy(api, args: argparse.Namespace) -> None:
     platform = build_platform(
         api, domain["id"], dataset["id"],
         verified_profile=not args.standard, verified_min_confidence=args.tau,
-        # The domain's table plants a default outcome: declare it (the platform default is fail-closed, see 72).
+        # The domain's table plants a default outcome: declare it (the default posture `fail_closed` refuses on an uncovered query, see 72).
         decision_posture="default_allow")
     ppid = platform["id"]
     print(f"  Platform {ppid}: {platform['name']} ({platform.get('status')})")

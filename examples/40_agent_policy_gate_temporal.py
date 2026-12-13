@@ -24,7 +24,7 @@ THE ORDER-SENSITIVITY PAYOFF. The same multiset of events in a DIFFERENT order
 yields a DIFFERENT verdict — that is exactly what a boolean precondition cannot do:
 
   * approve(checkout) then deploy(checkout)   -> PERMIT  (deploy is preceded)
-  * deploy(checkout) with no prior approval   -> DENY    (un-preceded, fail-closed)
+  * deploy(checkout) with no prior approval   -> DENY    (un-preceded, deny-on-failure)
   * deploy(checkout) BEFORE its approval      -> DENY    (both events occur, but the
                                                           deploy was not yet preceded;
                                                           a late approval does NOT

@@ -18,7 +18,7 @@ The coverage certificate's TOTALITY claim (every holdout point served by a
 named tier with a finite value, ``n_uncovered == 0``) is KERNEL-CERTIFIED:
 ``coverage_certificate.proof_ref`` carries the verdict of the trusted
 symbolic kernel -- the same kernel that certifies rule firings -- with
-``claim='coverage_totality'``. An uncovered point fails the proof closed.
+``claim='coverage_totality'``. An uncovered point fails the proof.
 
     python 46_tiered_coverage_forecast.py [platform_id]
 """

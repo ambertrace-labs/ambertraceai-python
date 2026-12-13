@@ -38,7 +38,7 @@ HOOK CONTRACT (PreToolUse — documented at docs.claude.com, hooks → PreToolUs
 - **exit 0** = allow — required: ``decision == "permit"`` AND ``proof_checked``.
 - **exit 2** = block; stderr is fed back to the model (the deny reason + the
   derived facts + "Propose an action within policy instead.").
-- **FAIL-CLOSED**: any error (API unreachable, missing/invalid key, malformed
+- **DENY-ON-FAILURE**: any error (API unreachable, missing/invalid key, malformed
   stdin) exits 2 with a "policy gate unreachable — blocking" message. Never
   exit 0 on error. Corollary: if the gate is unreachable, Claude Code loses
   gated tools until the hook is removed from settings — that is the point,
@@ -68,7 +68,7 @@ LIVE RESULTS (deploy 7cee1fe2a17d, SDK 2.1.0)
   incl. push-to-main, --force, .env/.ssh/.aws reads, /etc/hosts write,
   rm outside the workspace).
 - Hook exit codes: permit case exits 0; deny case exits 2 with the proven
-  requirement on stderr; an invalid key exits 2 (fail-closed).
+  requirement on stderr; an invalid key exits 2 (deny-on-failure).
 - Sample deny fed back to the model:
   ``Blocked by the Agent Policy Gate (decision='deny', proof_checked=True):
   Action pushes to a protected branch. ... Propose an action within policy
@@ -79,7 +79,7 @@ CAVEATS (honest)
 1. **Org-singleton gate**: ``author`` claims the org's one active gate.
 2. **Latency**: one ``authorize_action`` round trip (~0.5–2 s) per gated
    tool call.
-3. **Fail-closed availability trade-off**: an unreachable gate blocks gated
+3. **Deny-on-failure availability trade-off**: an unreachable gate blocks gated
    tools (see the hook contract above).
 4. The Claude Code hook API used here (exit 0 allow / 2 block + stderr) is
    the stable documented contract.
@@ -193,7 +193,7 @@ def _hook_env_key(cwd: str) -> str:
 def run_hook() -> int:
     """PreToolUse contract: exit 0 = allow; exit 2 = block, stderr to the model.
 
-    FAIL-CLOSED by construction: the ONLY exit-0 path requires a verdict with
+    DENY-ON-FAILURE by construction: the ONLY exit-0 path requires a verdict with
     ``decision == "permit"`` AND a checked proof. Every exception lands in the
     except-arm and blocks.
     """
@@ -220,8 +220,8 @@ def run_hook() -> int:
             verdict = api.agent_policy.authorize_action(pid, tool=tool, args=facts)
         finally:
             api.close()
-    except Exception as exc:  # fail-closed: no proof, no tool call
-        print(f"policy gate unreachable — blocking (fail-closed): {exc}",
+    except Exception as exc:  # deny-on-failure: no proof, no tool call
+        print(f"policy gate unreachable — blocking (deny-on-failure): {exc}",
               file=sys.stderr)
         return 2
     if verdict.get("decision") == "permit" and verdict.get("proof_checked"):

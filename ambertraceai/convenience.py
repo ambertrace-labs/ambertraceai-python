@@ -287,8 +287,8 @@ class AmbertraceError(Exception):
     """Error raised on a non-2xx API response.
 
     Backward-compatible attributes ``status_code`` and ``code`` are preserved.
-    When the API returns a structured ``error.details`` list (e.g. the verified
-    fail-closed 503 naming the rejected fact), it is exposed as ``details`` and
+    When the API returns a structured ``error.details`` list (e.g. a verified
+    refusal (503) naming the rejected fact), it is exposed as ``details`` and
     folded into ``str(e)`` so a bare ``print(e)`` shows *which fact* was rejected.
 
     For a rule create/edit rejected by the data-driven-ontology column-mapping
@@ -298,7 +298,7 @@ class AmbertraceError(Exception):
     :attr:`unmappable_fields` convenience), so a caller can show exactly which
     field references have no matching data column.
 
-    For a verified ``platforms.query`` that fails closed (the engine could not
+    For a verified ``platforms.query`` that is refused (the engine could not
     certify a decision), the structured diagnostic fields the platform attaches
     to the error body — :attr:`missing_atoms`, :attr:`deciding_rule`,
     :attr:`rejected_facts` (also folded from ``details``) and
@@ -330,7 +330,7 @@ class AmbertraceError(Exception):
         self.schema_reconciliation: dict | None = (
             schema_reconciliation if isinstance(schema_reconciliation, dict) else None
         )
-        # Structured fail-closed diagnostics (feature-sdk-dx item 3). Read off
+        # Structured deny-on-failure diagnostics (feature-sdk-dx item 3). Read off
         # the error body when present; default to empty/None otherwise.
         self.missing_atoms: list = list(missing_atoms) if isinstance(missing_atoms, list) else []
         self.deciding_rule: Any = deciding_rule
@@ -348,7 +348,7 @@ class AmbertraceError(Exception):
 
         Prefers the explicit ``rejected_facts`` list off the error body — the
         structured :class:`~ambertraceai.responses.RejectedFact` shape
-        (``{field, value, reasons}``) the platform emits on a fail-closed 503.
+        (``{field, value, reasons}``) the platform emits on a refusal (503).
         Falls back to the bare ``field`` names carried in ``details``
         for back-compatibility with an earlier deployment (which surfaced only
         the ``details`` FieldError block).
@@ -378,7 +378,7 @@ class AmbertraceError(Exception):
 # no healthy instance yet and returns a 5xx WITHOUT the app's JSON envelope (or
 # the connection fails outright). The SDK rides over that window transparently
 # so callers don't see spurious failures — while NEVER masking a real app
-# response: a deliberate verified-profile fail-closed 503 (which carries the
+# response: a deliberate verified-profile 503 refusal (which carries the
 # app's ``{"error": ...}`` envelope) is surfaced immediately, not retried.
 _RETRY_STATUSES = frozenset({502, 503, 504})
 _MAX_RETRIES = 5            # retries after the first attempt
@@ -497,7 +497,7 @@ class _Resource:
 
             # Infra/proxy 5xx WITHOUT the app envelope = no healthy instance yet
             # (waking / rolling restart). Retry. A 5xx WITH the envelope is a
-            # real app response (e.g. verified fail-closed 503) — fall through.
+            # real app response (e.g. a verified 503 refusal) — fall through.
             if resp.status_code in _RETRY_STATUSES and not is_envelope:
                 if attempt >= _MAX_RETRIES:
                     raise AmbertraceError(
@@ -515,7 +515,7 @@ class _Resource:
                     err = {}
                 top = body if isinstance(body, dict) else {}
 
-                # Structured fail-closed query diagnostics (feature-sdk-dx item
+                # Structured deny-on-failure query diagnostics (feature-sdk-dx item
                 # 3). The platform may attach these either inside ``error`` or at
                 # the top level of the body — read whichever is present so the
                 # pass-through is robust to the eventual server placement.
@@ -1244,7 +1244,7 @@ class DatasetResource(_Resource):
         Dropped columns are recorded in
         ``schema_info["coverage_filter_dropped"]``
         (``[{"column", "coverage_pct", "threshold", "relative_to"}, ...]``).
-        Fails closed (dataset error) if every auxiliary column is dropped and
+        Raises a dataset error if every auxiliary column is dropped and
         the surviving core-only panel has no usable rows.
 
         ALWAYS check :meth:`panel_report` once the dataset is ready. An outer
@@ -1398,7 +1398,7 @@ class DatasetResource(_Resource):
         deliberately minimal: exactly one op over two EXISTING columns -> one
         new column. No scalars, no chaining, no general expression evaluator.
 
-        Data-safety (fail-closed): a row missing EITHER operand yields NaN in
+        Data-safety: a row missing EITHER operand yields NaN in
         the derived column -- NEVER filled. ``divide`` maps ``x/0`` (and
         ``0/0``) to NaN, never ``inf``. ``new_column`` colliding with an
         existing column raises (HTTP 409); a ``left``/``right`` that is not an
@@ -1480,7 +1480,7 @@ class PlatformResource(_Resource):
         to build a VERIFIED platform (a machine-checked proof per query). Pass:
 
         * ``verified_profile: bool`` -- build with the verified profile ON (every
-          answer carries a checked proof; uncertifiable queries fail closed).
+          answer carries a checked proof; uncertifiable queries are refused).
         * ``verified_min_confidence: float`` -- the fact-gate confidence threshold τ
           (e.g. ``0.85``); a fact below τ is not certified.
         * ``require_confidence: bool`` -- when True, every query ``facts`` value
@@ -1510,7 +1510,7 @@ class PlatformResource(_Resource):
           (``verified_min_confidence``): ``p >= τ`` supports a permit;
           ``p < τ`` OR an abstain / out-of-distribution / high scoring
           dispersion determination admits NO fact and routes to ``escalate`` (never
-          a permit -- deductive-first, fail-closed). The score is SERVER-COMPUTED
+          a permit -- deductive-first, deny-on-failure). The score is SERVER-COMPUTED
           from the text (a caller cannot hand-set it). Shape::
 
               scored_determinations={
@@ -1529,7 +1529,7 @@ class PlatformResource(_Resource):
           ``permit when compatibility_established``; an ``escalate`` rule keyed on
           its absence catches the sub-τ / uncertified case). See example 41. Its
           guarantee is EMPIRICAL (calibration-in-regime + coherent-input +
-          fail-closed-OOD) -- honestly WEAKER than the deductive kernel proofs.
+          deny-on-failure-OOD) -- honestly WEAKER than the deductive kernel proofs.
 
         Example::
 
@@ -1643,7 +1643,7 @@ class PlatformResource(_Resource):
         fully-specified request decides deterministically.
 
         ``predictions`` (``{role: {"model_id": str, "as_of": str|None,
-        "mode": "fatal"|"non_fatal"}}``) is the native, FAIL-CLOSED
+        "mode": "fatal"|"non_fatal"}}``) is the native, DENY-ON-FAILURE
         Prediction -> Decision fan-in: reference one or more
         VERIFIED forecasts this org (org+owner-scoped) already produced +
         persisted, by ``model_id`` + alignment ``as_of`` — and the platform folds
@@ -1662,7 +1662,7 @@ class PlatformResource(_Resource):
         the forecast's certificate certifies its INPUT ROW, not that the emitted
         value follows, so the platform (not the caller) is the source of the number.
 
-        FAIL-CLOSED (the escalate-safe contract). A reference that is (a) missing /
+        DENY-ON-FAILURE (the escalate-safe contract). A reference that is (a) missing /
         out-of-scope, (b) whose forecast is not ``proof_checked``, (c) whose stored
         ``as_of`` != the requested ``as_of``, or (d — for the probability fact only)
         whose probability was not certified, admits NO affected fact. A forecast is
@@ -1681,12 +1681,12 @@ class PlatformResource(_Resource):
         record there (``prediction_name`` / ``prediction_model_id`` / ``as_of``) so
         it is addressable here.
 
-        PER-REFERENCE ``mode`` — graceful escalate vs. hard fail-closed. Each
+        PER-REFERENCE ``mode`` — graceful escalate vs. a hard refusal. Each
         reference may carry ``"mode"``:
 
         * ``"fatal"`` (the DEFAULT — omit ``mode`` to get it) — a reference that
-          fails the gate fails the WHOLE query closed (HTTP 503, no decision). This
-          is the strict fail-closed composition above; every existing caller keeps it.
+          fails the gate refuses the WHOLE query (HTTP 503, no decision). This
+          is the strict composition above; every existing caller keeps it.
         * ``"non_fatal"`` — a reference that fails the gate admits NO fact (as
           always) but the query PROCEEDS and decides over what remains, so a
           lower-precedence ``escalate`` / ``deny`` rule can fire on the ABSENCE of
@@ -1748,7 +1748,7 @@ class PlatformResource(_Resource):
         the certified related rows — joined on the declared join key — and its
         derived flag feeds the decision. Every row is certified per-cell at the
         platform's confidence threshold; if ANY row is rejected the whole query
-        fails CLOSED (no decision over a partial relation). When an existential
+        is refused (no decision over a partial relation). When an existential
         cue fires, the matched related rows are surfaced in
         ``explanation["relation_provenance"][<derived_field>] =
         {relation, matched, min_count, count}`` (audit-only; never affects the
@@ -1807,10 +1807,10 @@ class PlatformResource(_Resource):
           a ratio is ``<num>_to_<den>_ratio``.
 
         ``proof_checked`` guarantee: on a VERIFIED platform a 200 always carries
-        ``proof_checked`` True (an uncertifiable verified query fails closed with
+        ``proof_checked`` True (an uncertifiable verified query is refused with
         HTTP 503 — it never returns ``proof_checked`` False); on a NON-verified
         platform ``proof_checked`` is ``None``. Treat absent/``None``/``False`` as
-        "not certified" (fail-closed).
+        "not certified" (deny-on-failure).
 
         Example (dense reward)::
 
@@ -2873,7 +2873,7 @@ class PredictionResource(_Resource):
         n_certified_rows, n_rejected_rows, reasons?}``. Each point is certified
         through the same certification gate + derivation kernel that proves rule
         firings; a point with a missing tier or a non-finite value fails the
-        proof CLOSED (``proof_checked`` False with the rejection surfaced under
+        proof (``proof_checked`` False with the rejection surfaced under
         ``reasons``). The proof covers totality and tier attribution only —
         numeric VALUES remain fitted-not-proven (the ``honesty`` field states
         the boundary).
@@ -2946,7 +2946,7 @@ class PredictionResource(_Resource):
         Pass ``verified=True`` to run the active-driver set through the verified
         engine — each ``why`` entry that is active now is then stamped
         ``proof_checked`` with its kernel-certified antecedent (drivers not active /
-        excluded are honestly left unstamped, fail-closed), and a
+        excluded are honestly left unstamped, deny-on-failure), and a
         ``why_certification`` block (the certified facts, any rejected facts, the
         proof + summary) is attached. ``feature_overrides`` applies what-if values
         to the most recent row before composing (e.g. ``{"FEDFUNDS": 6.0}``); it is a
@@ -3054,7 +3054,7 @@ class PredictionResource(_Resource):
             }
 
         ``probability_certified`` / ``probability_computable`` — and the
-        FAIL-CLOSED / OOD contract. The probability is only valid
+        DENY-ON-FAILURE / OOD contract. The probability is only valid
         (``probability_certified=True``, ``probability_computable=True``,
         ``probability`` a number) when ALL gates pass: (1) the forecast's input
         row is IN-DOMAIN (its ``why_certification`` proof-checked — so this is only
@@ -3074,7 +3074,7 @@ class PredictionResource(_Resource):
         ``probability_basis.reason`` says which gate failed (e.g.
         ``"out_of_domain: why_certification not proof_checked"`` or
         ``"calibration_out_of_regime: ..."``). A downstream decision reading an
-        uncertified probability fails closed.
+        uncertified probability is refused.
 
         Addressing the record (naming handles) — and its CONSUMERS
         ----------------------------------------------------------
@@ -3087,7 +3087,7 @@ class PredictionResource(_Resource):
         ``agent_policy.authorize_action(predictions={role: {...}})`` (the Agent
         Policy Gate). Reference it with ``verified=True`` so ``proof_ref.proof_checked``
         is True — an unverified / out-of-domain forecast persists NOT-certified and a
-        consumer's fail-closed gate then admits no fact (the decision abstains).
+        consumer's deny-on-failure gate then admits no fact (the decision abstains).
 
         The optional keyword args address/name the emitted ``prediction_record`` so a
         Prediction→Decision consumer can fan several models in by role at a shared
@@ -3673,7 +3673,7 @@ class AgentPolicyResource(_Resource):
 
     This is the **Agent Policy Gate**: you write the rules an AI agent must obey
     in natural language; Ambertrace compiles them to a verified policy and proves
-    each proposed tool-call permit/deny — fail-closed, with a machine-checked
+    each proposed tool-call permit/deny — denied on failure, with a machine-checked
     proof. The compiled form is internal; you only ever author *English* and read
     back the admitted rules (also rendered in English) plus a permit/deny verdict
     with its proof.
@@ -3861,7 +3861,7 @@ class AgentPolicyResource(_Resource):
           with a reason. Nothing is silently dropped: a requirement you expected
           and do not see in ``admitted`` will appear here with why it was rejected.
 
-        An empty or vacuous policy fails closed: the call raises
+        An empty or vacuous policy is refused: the call raises
         :class:`AmbertraceError` (422) and the existing policy (if any) is left
         unchanged.
 
@@ -3985,14 +3985,14 @@ class AgentPolicyResource(_Resource):
         platform with ``require_confidence=True`` every value MUST be a
         carrier; a bare scalar is refused.  Each carried confidence is gated
         independently per fact by ``verified_min_confidence`` (tau); if ANY
-        fact is sub-tau the whole action is DENIED (fail-closed, proof_checked
+        fact is sub-tau the whole action is DENIED (deny-on-failure, proof_checked
         False, ``rejected_facts`` surfaces the reason).  The confidence value
         is also emitted as a companion EDB atom
         ``_aria_confidence__{field}`` so rules can reason over observation
         certainty.  See example 50.
 
         ``predictions`` (``{role: {"model_id": str, "as_of": str|None}}``) is the
-        native, FAIL-CLOSED Prediction -> Decision fan-in INTO the gate — gate an
+        native, DENY-ON-FAILURE Prediction -> Decision fan-in INTO the gate — gate an
         agent action against a VERIFIED forecast this org already produced +
         persisted (via :meth:`PredictionResource.symbolic_forecast`), referenced by
         ``model_id`` + alignment ``as_of``. The gate fetches the org+owner-scoped
@@ -4001,7 +4001,7 @@ class AgentPolicyResource(_Resource):
         ``<role>.probability`` iff the record's probability certified,
         ``<role>.fired.<signal>``); the caller NEVER supplies the forecast value.
         A policy rule reading ``<role>.value`` / ``<role>.probability`` then gates
-        the action over that trusted forecast. FAIL-CLOSED: a reference that is
+        the action over that trusted forecast. DENY-ON-FAILURE: a reference that is
         missing / not ``proof_checked`` / ``as_of``-mismatched / (for probability)
         not certified admits NO fact, so the rule cannot fire a certified permit and
         the action is DENIED rather than permitted on an uncertified / low-confidence
@@ -4043,7 +4043,7 @@ class AgentPolicyResource(_Resource):
         "stripped_fields", "status", "outcome", "missing_inputs",
         "stalled_stage", "query_diagnostics"}``. ``decision`` is the deciding Decision Table row's
         label (``permit``/``deny`` on the default binary table, or a row you
-        declared with ``author(decision_table=...)``). Fail-closed: a
+        declared with ``author(decision_table=...)``). Deny-on-failure: a
         rejected/missing fact, a proof-check failure, or an unavailable engine
         yields no permit - never a default-allow.
 
@@ -4071,7 +4071,7 @@ class AgentPolicyResource(_Resource):
         ``"permit"`` | ``"deny"`` | None.
 
         Every submitted input has exactly one of three fates: ``certified_facts``
-        (accepted), ``rejected_facts`` (declared but invalid - fail-closed), or
+        (accepted), ``rejected_facts`` (declared but invalid - deny-on-failure), or
         ``stripped_fields`` - ``list[{"field", "reason"}]`` of inputs the gate
         IGNORED, ``reason`` ``"undeclared"`` (not a field of the policy) or
         ``"relation_operand"`` (consumed by a ``relations`` row, not a scalar).

@@ -3,7 +3,7 @@
 Proof-carrying governance for an AI agent's actions, authored in PLAIN ENGLISH.
 You write the budget rule in a sentence; Ambertrace compiles it to a verified
 policy and PROVES every proposed action permit/deny against the CUMULATIVE spend
-so far — fail-closed, with a machine-checked proof, and the gate is the sole
+so far — denied on failure, with a machine-checked proof, and the gate is the sole
 executor (no effect without a prior certified permit).
 
 The scenario: an autonomous procurement agent may place orders, but its TOTAL
@@ -216,7 +216,7 @@ def run_spend_budget_demo(api, args: argparse.Namespace) -> None:
 
     print("\nDone. Every decision above is proof-carrying: a permit means the "
           "kernel certified the cumulative spend stays within budget; a deny "
-          "means it could NOT, fail-closed, and the order never executed.")
+          "means it could NOT, so it is denied, and the order never executed.")
 
 
 def main() -> None:

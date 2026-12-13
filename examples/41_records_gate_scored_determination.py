@@ -19,11 +19,11 @@ confidence-carrying fact subject to the fact-gate threshold τ
     determination admits NO fact -> ``routine_use_unverified`` derives (it is NOT
     established) -> **escalate**, never a permit.
 
-DEDUCTIVE-FIRST, fail-closed: the LLM-τ score fills ONLY the open-textured joint, and
+DEDUCTIVE-FIRST, deny-on-failure: the LLM-τ score fills ONLY the open-textured joint, and
 even there it certifies only when it is coherent, in-regime, and above τ -- otherwise the
 request routes to a human. The score is SERVER-COMPUTED from the text; a caller cannot
 hand-set it. Its guarantee is EMPIRICAL (calibration-in-regime + coherent-input +
-fail-closed-OOD) -- honestly WEAKER than the deductive kernel proofs.
+deny-on-failure-OOD) -- honestly WEAKER than the deductive kernel proofs.
 
 THE DECISIVE EXHIBIT
 --------------------
@@ -201,7 +201,7 @@ def run_records_gate(api, args: argparse.Namespace) -> None:
         correct += _decide(api, pid, label, expected, facts)
     print(f"\n{correct}/{len(SHOWCASE)} disclosures decided as the compatibility test requires. "
           f"Platform {pid}. Compatible uses PERMIT (p >= τ); incompatible / un-assessable uses "
-          "ESCALATE — the score fills the open-textured joint, deductive-first and fail-closed.")
+          "ESCALATE — the score fills the open-textured joint, deductive-first and deny-on-failure.")
 
 
 def main() -> None:

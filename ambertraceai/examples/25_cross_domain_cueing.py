@@ -34,7 +34,7 @@ The uploaded ``fused_tracks.csv`` is **features only** — uploading the
 ground-truth ``decision`` column would make the build learn a trivial label
 classifier instead of the policy chain. The 50-row ``fused_tracks_holdout.csv``
 carries the ground-truth label and is scored separately. A verified query that
-cannot be certified is fail-closed refused (HTTP 503); the showcase reports that
+cannot be certified is refused (HTTP 503); the showcase reports that
 and continues rather than aborting.
 
 Creates resources on your account. Run with --help for options.
@@ -168,7 +168,7 @@ def _show(api, platform_id: int, label: str, facts: dict, expected: str | None) 
     try:
         report = api.platforms.query(platform_id, query=QUERY_TEXT, facts=facts)
     except AmbertraceError as exc:
-        print(f"  Triage: UNCERTIFIED — query fail-closed ({exc})"
+        print(f"  Triage: UNCERTIFIED — query refused ({exc})"
               + (f"   [!! expected {expected}]" if expected else ""))
         print("=" * 70)
         return False
@@ -218,7 +218,7 @@ def _score_holdout(api, platform_id: int, holdout_csv: Path) -> None:
         try:
             report = api.platforms.query(platform_id, query=QUERY_TEXT, facts=facts)
         except AmbertraceError:
-            # A verified fail-closed refusal is a MISS, not a crash.
+            # A verified refusal is a MISS, not a crash.
             query_failed += 1
             continue
         if report.get("proof_checked"):
@@ -263,7 +263,7 @@ def run_cross_domain_cueing_demo(api, args: argparse.Namespace) -> None:
         api, domain["id"], dataset["id"],
         verified_profile=not args.standard,
         verified_min_confidence=args.tau,
-        # The domain's table plants a default outcome: declare it (the platform default is fail-closed, see 72).
+        # The domain's table plants a default outcome: declare it (the default posture `fail_closed` refuses on an uncovered query, see 72).
         decision_posture="default_allow",
     )
     profile = "verified" if platform.get("verified_profile") else "standard"

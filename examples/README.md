@@ -52,7 +52,7 @@ platform proposes the other two from it, and you refine either.
 | Script | What it shows |
 |--------|---------------|
 | `71_decision_table_quickstart.py` | The whole flow on a bundled lending CSV: upload → `datasets.quality(id)["decision_table"]` (the proposed table, its `provenance` and `guessed` fields, the consistency checks: C2 mapping errors **block** the build, C1/C3/C4/C6 are advisory warnings) → `domains.set_decision_table` → build → `decision` / `outcome` / `permitted` / `status` |
-| `74_decision_posture.py` | `decision_posture`: a query no verdict rule covers **abstains** by default (fail-closed); declare `decision_posture="default_allow"` on `platforms.create` to serve the table's default outcome instead |
+| `74_decision_posture.py` | `decision_posture`: a query no verdict rule covers **abstains** by default (refuses by default posture `fail_closed`); declare `decision_posture="default_allow"` on `platforms.create` to serve the table's default outcome instead |
 | `75_consistency_refusal.py` | A build whose description says "approved otherwise" but whose table's default row is `deny` is **refused** (`build_platform` raises with the description sentence + witness rows); with the refusal not enabled on your deployment the same finding is a `C9` / `claim_contradicted` entry in `platforms.status(id)["decision_table_warnings"]` (`sentence`, `row`, `witnesses`). Handles both, then rebuilds with the default row fixed |
 | `76_combined_total_rule.py` | A **combined-total** rule stated in the description — "the combined total of monthly payment, exposure exceeds 60 percent of the monthly income" (`total of` / `sum of` also work): the platform sums the listed columns and enforces `sum > 60% of the base` as one verdict rule, strictly (a query missing a listed column gets no total, a total exactly at the bound does not exceed it). Bundled `exposure_applications.csv`; queries with structured `facts`. The same mechanism reads a **nested ratio** ("the ratio of A to B exceeds the ratio of C to D") and **cumulative thresholds** ("taking X1, X2, X3 in order, the running total exceeds the cap at each step — 100 after the first, 250 after the second, 500 after the third"); see the `create` docstring |
 | `77_verify_property_custom_game.py` | **Certified game theory over your own game**: declare a finite normal-form game (players, action sets, explicit payoff table) in `space.game` and certify `nash_equilibrium`, `dominant_strategy`, `best_response`, `pareto_optimal` / `pareto_dominated` by exhaustive enumeration — `HOLDS`, a kernel-re-certified `VIOLATED` witness (every player's payoff at both profiles), or an explicit `ABSTAIN` (`over_bound`, `game_too_large`, …). Read-only apart from short-lived job records |
@@ -97,7 +97,7 @@ symbolic trace.
 | `24_air_track_isr_hispec.py` | High-spec ISR air track triage (ASTERIX/MISB schema) | `data/air_tracks_hispec.csv` |
 | `25_cross_domain_cueing.py` | Cross-domain cueing — unified air+maritime `fused_track` triage with a top-precedence cross-cue rule, a separate human-review obligation, and a derived position-trust flag (Tier 0). The two cross-domain cue booleans are **pre-joined by the fusion layer outside the proof** — the certified claim is conditional on them (Tier 1 brings the join inside) | `data/fused_tracks.csv` (regenerate via `python gen_fused_tracks.py`) |
 | `38_symmetric_multiclass_classifier.py` | **Symmetric N-class / multiclass classification** — classify an observation into ONE of N mutually-exclusive labels (the 2×2 macro-regime grid: reflation / goldilocks / stagflation / deflation), each answer proof-carrying. The class labels are the rows of a `"mode": "partition"` Decision Table — a verified DOMAIN platform, NOT the `author()` permit/deny gate | `data/macro_regime_panel.csv` (seeded features-only on first run) |
-| `39_federal_ethics_gift_gate.py` | **Federal gift-acceptance ethics gate (5 CFR 2635 Subpart B)** — encodes the executive-branch Gifts From Outside Sources rules as a **classify-then-conclude** permit/decline/**escalate** domain: the codifiable core (bribery + cash-equivalent overrides, the $20-per-source-per-occasion and $50-annual thresholds, excluded items) is proved; the open-textured reasonable-person appearance test is **not forced into logic** — it *escalates* to a human. First-matching-rule precedence (bribe-decline beats the $20 exception; escalate beats permit), `decline` as the fail-closed default. 14/14 CFR worked examples decide as the regulation requires, each proof-carrying. Illustrative encoding — not legal advice, not affiliated with any agency | `data/gift_acceptance_cases.csv` |
+| `39_federal_ethics_gift_gate.py` | **Federal gift-acceptance ethics gate (5 CFR 2635 Subpart B)** — encodes the executive-branch Gifts From Outside Sources rules as a **classify-then-conclude** permit/decline/**escalate** domain: the codifiable core (bribery + cash-equivalent overrides, the $20-per-source-per-occasion and $50-annual thresholds, excluded items) is proved; the open-textured reasonable-person appearance test is **not forced into logic** — it *escalates* to a human. First-matching-rule precedence (bribe-decline beats the $20 exception; escalate beats permit), `decline` as the deny-on-failure default. 14/14 CFR worked examples decide as the regulation requires, each proof-carrying. Illustrative encoding — not legal advice, not affiliated with any agency | `data/gift_acceptance_cases.csv` |
 
 ### Multi-class (N-class) classification
 
@@ -128,7 +128,7 @@ label-per-cell layer), not by enumerating `mᵏ` cells.
 ### Agent Policy Gate demos (preview)
 
 Author a governance policy in **plain English**, then **prove every proposed
-agent action permit/deny** against it — fail-closed, with a machine-checked proof.
+agent action permit/deny** against it — denied on failure, with a machine-checked proof.
 No dataset upload: the policy is authored from English. The proof certificate is
 an OUTPUT (which facts were certified, which rule decided, machine-checked) — it
 does not reveal the kernel engine that produces it. Preview capability:
@@ -164,7 +164,7 @@ over a Decision Table: the binary `{permit, deny}` by default, or your own rows 
 | `30_investment_decision_gate.py` | Investment decision-process gate — proves an AI execution agent followed a fiduciary decision process before any trade stands. **Tier-partitioned conditional permits** (`trade_tier` standard/material as the mutually-exclusive partition) + cross-field suitability comparison + concentration caps + restricted-list block + **separation of duties on material trades: approver ≠ recommender**. Synthetic/illustrative CFA Code & Standards encoding — not investment advice, not affiliated with CFA Institute |
 | `25_agent_spend_budget.py` | Cumulative spend budget — mediate a session so the obligation is proven over the accumulated ledger (with a `--band` interval variant) |
 | `40_agent_policy_gate_temporal.py` | **Temporal precedence (review-before-deploy)** — a NATIVE happens-before obligation authored in English (`precededBy`): a deploy permits only when an approval for the SAME service preceded it in the session's ORDERED ledger. Mediates sessions to show the order-sensitivity payoff (approve-then-deploy permits; deploy-then-approve and un-preceded deploy both deny) — the thing a caller-supplied boolean cannot do |
-| `59_claude_code_policy_gate_hook.py` | **Gate Claude Code's tool calls** — a PreToolUse hook that puts a machine-checked proof between Claude Code and its tools: `author` compiles a plain-English coding-agent policy (tool allowlist + protected-branch / secrets / workspace / force flags) and self-scores a 12-probe matrix; `hook` reads the proposed tool call from stdin, derives typed facts, and exits 0 only on a proof-checked permit (exit 2 blocks, deny reason fed back to the model — fail-closed on any error). One settings.json entry to wire in |
+| `59_claude_code_policy_gate_hook.py` | **Gate Claude Code's tool calls** — a PreToolUse hook that puts a machine-checked proof between Claude Code and its tools: `author` compiles a plain-English coding-agent policy (tool allowlist + protected-branch / secrets / workspace / force flags) and self-scores a 12-probe matrix; `hook` reads the proposed tool call from stdin, derives typed facts, and exits 0 only on a proof-checked permit (exit 2 blocks, deny reason fed back to the model — deny-on-failure on any error). One settings.json entry to wire in |
 
 ### MCP integration (Model Context Protocol)
 
@@ -229,7 +229,7 @@ by-reference path.**
 | `36_credit_forecast_to_loan_decision.py` | **Single** forecast → decision. One credit-spread forecast feeds one verified lending decision; the same marginal borrower APPROVES when the forecast is benign and is REFERRED when it signals tightening credit — a counterfactual proving the forecast is *material* |
 | `37_multi_forecast_policy_decision.py` | **Multiple** forecasts → one decision. Three independent forecasters (inflation, GDP growth, credit spread) fan into ONE verified "monetary policy stance" decision (hike / cut / hold) |
 
-**NATIVE path (recommended) — `query(predictions=…)`, fail-closed by reference.** Every
+**NATIVE path (recommended) — `query(predictions=…)`, deny-on-failure by reference.** Every
 `symbolic_forecast(verified=True, …)` call PERSISTS its `prediction_record` server-side
 (org+owner-scoped), addressable by `model_id` + `as_of`. The decision references it by handle
 and the platform fetches the TRUSTED record and folds its certified `<role>.value` into the
@@ -243,7 +243,7 @@ api.predictions.symbolic_forecast(fc_pid, prediction_config_id=cfg_id, verified=
 
 # Stage B — reference it. A decision rule reads `ig_spread.value` (declared in the
 # decision domain). Missing / uncertified / mis-aligned → the fact is absent → the
-# decision ABSTAINS (fail-closed), it does not approve on an unproven number.
+# decision ABSTAINS (refused), it does not approve on an unproven number.
 report = api.platforms.query(
     decision_pid, query="What is the lending decision?",
     facts={"credit_score": 700, "debt_to_income_ratio": 0.30},
@@ -251,7 +251,7 @@ report = api.platforms.query(
 report["decision"]        # 'approve' | 'refer' | 'deny', with report["proof_checked"] == True
 ```
 
-For **N** forecasts, reference N roles in the SAME `predictions=` map (fail-closed over a
+For **N** forecasts, reference N roles in the SAME `predictions=` map (deny-on-failure over a
 partial fan-in). The same map is accepted by `agent_policy.authorize_action(predictions=…)`
 to fan a certified forecast into the Agent Policy Gate.
 
@@ -302,7 +302,7 @@ examples break):
 forecast's *value*; the forecast's own certificate (`why_certification` / `proof_ref`, both on
 the `prediction_record`) is available but not yet re-checked at the seam. A first-class,
 proof-carrying `PredictionRecord` handoff — where a decision fans in named prediction records
-by role and chains each one's proof multi-parent, fail-closed — is a roadmap item; when it
+by role and chains each one's proof multi-parent, denied on failure — is a roadmap item; when it
 lands, these same two demos become the before/after that shows why it matters.
 
 `26_neurosymbolic_bond_yield.py` is the headline forecasting walkthrough: it

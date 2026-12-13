@@ -17,7 +17,7 @@ Design notes (what makes it build + resolve cleanly):
   * classify-then-conclude with POSITIVE intermediate atoms; precedence is carried by the
     first-matching-rule order (bribe-decline beats the $20 exception; escalate beats
     permit), not by negation inside atoms;
-  * ``decline`` is the fail-closed default (a verified gate should refuse, not guess);
+  * ``decline`` is the deny-on-failure default (a verified gate should refuse, not guess);
   * per-source / per-occasion / annual dollar aggregates are supplied as facts — the
     caller sums the items (a mechanical step); the gate applies the legal thresholds and
     overrides.

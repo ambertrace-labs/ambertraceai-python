@@ -17,7 +17,7 @@ The builder authors an ``existsRelated`` derive rule for that clause. At query t
 the caller attaches the related rows for the focal track's grid via
 ``relations={relation_name: [row, ...]}``; the verified kernel folds them — joined on
 ``grid_square`` — and derives the cue. Every related row is certified per-cell at the
-platform's confidence threshold; if any is rejected the query fails CLOSED. When a cue
+platform's confidence threshold; if any is rejected the query is refused. When a cue
 fires, the matched related rows are surfaced in ``explanation.relation_provenance`` —
 so the escalation is auditable back to the exact maritime/cyber records that caused it.
 
@@ -263,7 +263,7 @@ def run_tier1_demo(api, args: argparse.Namespace) -> None:
     platform = build_platform(
         api, domain["id"], dataset["id"],
         verified_profile=not args.standard, verified_min_confidence=args.tau,
-        # The domain's table plants a default outcome: declare it (the platform default is fail-closed, see 72).
+        # The domain's table plants a default outcome: declare it (the default posture `fail_closed` refuses on an uncovered query, see 72).
         decision_posture="default_allow")
     profile = "verified" if platform.get("verified_profile") else "standard"
     print(f"  Platform {platform['id']}: {platform['name']} ({platform.get('status')}, {profile})")

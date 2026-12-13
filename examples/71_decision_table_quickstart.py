@@ -133,7 +133,7 @@ def run_quickstart(api, args: argparse.Namespace) -> None:
         verified_profile=not args.standard,
         verified_min_confidence=args.tau,
         # The description says "approve it otherwise": an allow-unless-a-rule-says-
-        # otherwise policy.  Declare it -- the default is fail-closed (see 72).
+        # otherwise policy.  Declare it -- the default posture `fail_closed` refuses on an uncovered query (see 72).
         decision_posture="default_allow",
     )
     status = api.platforms.status(platform["id"])

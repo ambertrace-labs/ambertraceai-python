@@ -133,7 +133,7 @@ def main() -> None:
             print(f"  config.reduction_manifest: {trained.get('reduction_manifest')}")
 
     except AmbertraceError as e:
-        # An UNREACHABLE bar (e.g. min_rows > 30) still 409s -- fail-closed,
+        # An UNREACHABLE bar (e.g. min_rows > 30) still 409s -- refused,
         # never trains on a sub-bar panel. Try setting min_rows=100 above to
         # see this branch (auto_reduce_attempted names the attempted cut).
         print(f"\n  ! sufficiency_gate_failed ({e.status_code}): {e}")

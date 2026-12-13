@@ -3,7 +3,7 @@
 Proof-carrying governance for a software-supply-chain / CI-CD deploy agent,
 authored in PLAIN ENGLISH. An untrusted deployment agent proposes deploy/rollback
 actions; Ambertrace compiles the English policy to a verified policy and PROVES
-every proposed action permit/deny against it — fail-closed, with a machine-checked
+every proposed action permit/deny against it — denied on failure, with a machine-checked
 proof.
 
 Companion to 27 (single-action clinical-triage) and 25 (cumulative spend-budget),
@@ -259,7 +259,7 @@ def run_cicd_gate_demo(api, args: argparse.Namespace) -> None:
     print(f"\n{passed}/{len(SUITE)} cases decided as expected.")
     print("\nDone. Each verdict above is proof-carrying: a permit means the kernel "
           "certified the action satisfies every policy requirement; a deny means it "
-          "could NOT, fail-closed, naming the requirement that failed. Separation of "
+          "could NOT, so it is denied, naming the requirement that failed. Separation of "
           "duties (approver != author) is proved as a cross-field inequality — no "
           "discharge fact to supply. This PER-ACTION gate expresses the two "
           "time-flavoured rules (change window, review-before-merge) as "

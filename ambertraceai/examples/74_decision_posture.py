@@ -88,7 +88,7 @@ def run_posture(api, args: argparse.Namespace) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="decision_posture -- fail-closed vs default_allow on an uncovered query")
+        description="decision_posture -- fail_closed refusal vs default_allow on an uncovered query")
     add_common_args(parser)
     add_verified_args(parser)
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET,

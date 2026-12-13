@@ -21,7 +21,7 @@ The uploaded ``rf_rm_conformance.csv`` is **features only** — uploading the
 ground-truth ``expected_verdict`` column would make the build learn a trivial
 label classifier instead of the conformance-policy chain. Booleans are emitted
 as ``0/1`` in the CSV and coerced back to Python bools at query time. A verified
-query that cannot be certified is fail-closed refused (HTTP 503); the showcase
+query that cannot be certified is refused (HTTP 503); the showcase
 reports that and continues rather than aborting.
 
 The conformance verdict rides the platform's native ``permit``/``deny`` decision
@@ -206,7 +206,7 @@ def _run_case(api, platform_id: int, n: int, purpose: str, rule: str,
             reason = " — " + "; ".join(
                 f"{d.get('field')}: {d.get('message')}"
                 for d in details if isinstance(d, dict))
-        print(f"  Actual result:  UNCERTIFIED — query fail-closed{reason}")
+        print(f"  Actual result:  UNCERTIFIED — query refused{reason}")
         print(f"  Status:         {'FAIL' if expected else 'n/a'}")
         return False
     verdict = _verdict_of(report)
@@ -232,7 +232,7 @@ def _score_holdout(api, platform_id: int, holdout: Path, limit: int) -> None:
         try:
             report = _query(api, platform_id, facts)
         except AmbertraceError:
-            continue  # fail-closed; neither correct nor certified
+            continue  # deny-on-failure; neither correct nor certified
         if report.get("proof_checked"):
             certified += 1
         if _verdict_of(report) == expected:
@@ -269,7 +269,7 @@ def run_rf_rm_demo(api, args: argparse.Namespace) -> None:
         api, domain["id"], dataset["id"],
         verified_profile=not args.standard,
         verified_min_confidence=args.tau,
-        # The domain's table plants a default outcome: declare it (the platform default is fail-closed, see 72).
+        # The domain's table plants a default outcome: declare it (the default posture `fail_closed` refuses on an uncovered query, see 72).
         decision_posture="default_allow",
     )
     profile = "verified" if platform.get("verified_profile") else "standard"

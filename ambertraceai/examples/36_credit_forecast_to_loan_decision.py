@@ -17,13 +17,13 @@ forecast reaches the decision as a *certified fact*:
 
 TWO BRIDGE PATHS — prefer the NATIVE by-reference one
 -----------------------------------------------------
-* **NATIVE, fail-closed (recommended):** ``platforms.query(predictions={role:
+* **NATIVE, deny-on-failure (recommended):** ``platforms.query(predictions={role:
   {"model_id": ..., "as_of": ...}})``. You reference the VERIFIED forecast this org
   already produced + persisted (every ``symbolic_forecast(verified=True)`` call
   persists its ``prediction_record`` server-side, addressable by ``model_id`` +
   ``as_of``); the decision platform fetches the TRUSTED record and folds its
   certified ``<role>.value`` into the proof for you. The caller never supplies the
-  forecast number — the platform is the source of it. FAIL-CLOSED: a missing /
+  forecast number — the platform is the source of it. DENY-ON-FAILURE: a missing /
   uncertified / mis-aligned reference admits no fact, so the decision abstains
   (routes to ``refer``) rather than approving on an unproven number. To use it, the
   decision domain must DECLARE the fact as ``<role>.value`` (e.g. a column /
@@ -238,7 +238,7 @@ def _forecast_credit_spread(api, args: argparse.Namespace) -> float:
 
 def _decide(api, pid: int, label: str, expected: str, facts: dict) -> str:
     # MANUAL bridge path (see the module docstring): the forecast value is passed as
-    # a plain `facts` scalar the CALLER supplies. The NATIVE, fail-closed path is
+    # a plain `facts` scalar the CALLER supplies. The NATIVE, deny-on-failure path is
     # `query(predictions={role: {"model_id": ..., "as_of": ...}})`, which references
     # the platform-persisted verified forecast so the caller never supplies the
     # number — prefer it when the decision domain declares a `<role>.value` field.
@@ -275,7 +275,7 @@ def run_credit_to_loan(api, args: argparse.Namespace) -> None:
     platform = build_platform(
         api, domain["id"], dataset["id"],
         verified_profile=not args.standard, verified_min_confidence=args.tau,
-        # The domain's table plants a default outcome: declare it (the platform default is fail-closed, see 72).
+        # The domain's table plants a default outcome: declare it (the default posture `fail_closed` refuses on an uncovered query, see 72).
         decision_posture="default_allow")
     lpid = platform["id"]
     print(f"  Platform {lpid}: {platform['name']} ({platform.get('status')})")

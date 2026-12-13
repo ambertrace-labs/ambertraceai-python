@@ -529,7 +529,7 @@ class RejectedFact(TypedDict, total=False):
     """One fact rejected at the certified-fact gate.
 
     Carried on BOTH surfaces: the 200 ``explanation.rejected_facts`` and
-    the fail-closed 503 error body's ``rejected_facts`` (read via
+    the 503 error body's ``rejected_facts`` (read via
     ``AmbertraceError.rejected_facts``). ``field`` is the rejected field name,
     ``value`` the offending value (``None`` when the reject carries none, e.g. a
     grace/absence reject), and ``reasons`` the machine-readable rejection
@@ -888,7 +888,7 @@ class PredictionRecord(TypedDict, total=False):
     :class:`SymbolicForecastResult` — a ready-to-persist, LEVEL-space,
     proof-carrying record. The decision layer reads ``value`` / ``interval`` /
     ``probability`` / ``fired_signals``; ``probability`` is ``None`` unless
-    ``probability_certified`` (fail-closed). ``probability_computable`` is
+    ``probability_certified`` (deny-on-failure). ``probability_computable`` is
     ``False`` when the threshold equals the value (no directional signal).
 
     ``neural_model_name`` (str | None) — the registry key of the neural-tier
