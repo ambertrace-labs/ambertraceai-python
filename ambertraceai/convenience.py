@@ -3971,6 +3971,7 @@ class AgentPolicyResource(_Resource):
                          context: dict | None = None,
                          relations: dict | None = None,
                          predictions: dict[str, dict[str, str | None]] | None = None,
+                         acknowledge_indeterminate: bool = False,
                          ) -> AuthorizeActionResult:
         """Gate ONE proposed tool-call against the verified policy - permit/deny
         WITH PROOF.
@@ -4041,7 +4042,8 @@ class AgentPolicyResource(_Resource):
         Returns ``{"decision", "permitted", "proof_checked", "proof_summary",
         "denied_reason", "deciding_rule"?, "certified_facts", "rejected_facts",
         "stripped_fields", "status", "outcome", "missing_inputs",
-        "stalled_stage", "query_diagnostics"}``. ``decision`` is the deciding Decision Table row's
+        "stalled_stage", "query_diagnostics", "unevaluable_rules",
+        "posture_verdict"}``. ``decision`` is the deciding Decision Table row's
         label (``permit``/``deny`` on the default binary table, or a row you
         declared with ``author(decision_table=...)``). Deny-on-failure: a
         rejected/missing fact, a proof-check failure, or an unavailable engine
@@ -4101,6 +4103,28 @@ class AgentPolicyResource(_Resource):
         a permit (don't execute): it means the gate lacked an input it needed. Fill
         in ``missing_inputs`` (under ``args`` or ``context``) and call again.
 
+        Acknowledge (accept the default posture's verdict)::
+
+            v = api.agent_policy.authorize_action(pid, tool="t", args={...})
+            if v["status"] == "indeterminate":
+                # inspect v["missing_inputs"], v["unevaluable_rules"],
+                # v["posture_verdict"] -- decide whether to proceed
+                v = api.agent_policy.authorize_action(
+                    pid, tool="t", args={...},
+                    acknowledge_indeterminate=True)
+                # v["status"] == "decided", posture default applied
+
+        On an indeterminate verdict the response also carries:
+
+        * ``posture_verdict`` - ``{"decision", "outcome", "permitted"}``: the
+          default posture's verdict (what fires on acknowledge).
+        * ``unevaluable_rules`` - ``[{"rule", "description", "fields"}]``: which
+          rules could not evaluate due to the missing input(s).
+
+        A missing input that the policy explicitly handles (a rule on its
+        absence) is decided, not indeterminate. ``acknowledge_indeterminate``
+        accepts the default posture's verdict instead of supplying the input.
+
         For a CUMULATIVE or TEMPORAL obligation (classes 2-5) this gates the action
         against an EMPTY history - use a :meth:`create_session` + :meth:`step` loop
         so the obligation is proven over the accumulated ordered executed-action
@@ -4114,6 +4138,8 @@ class AgentPolicyResource(_Resource):
             body["relations"] = relations
         if predictions is not None:
             body["predictions"] = predictions
+        if acknowledge_indeterminate:
+            body["acknowledge_indeterminate"] = True
         return self._request(
             "POST", f"/api/v1/platforms/{platform_id}/authorize-action", json=body)
 
@@ -4133,7 +4159,8 @@ class AgentPolicyResource(_Resource):
         return self._request("POST", "/api/v1/agent-sessions", json=body)
 
     def step(self, session_id: str, *, tool: str, args: dict | None = None,
-             context: dict | None = None) -> StepResult:
+             context: dict | None = None,
+             acknowledge_indeterminate: bool = False) -> StepResult:
         """Mediate ONE proposed action in a session: gate -> execute-on-permit /
         block-on-deny.
 
@@ -4151,11 +4178,19 @@ class AgentPolicyResource(_Resource):
         ``indeterminate`` verdict leaves ``executed`` False and is NOT a denial - the
         gate lacked a declared input (``verdict["missing_inputs"]``); supply it and
         re-issue the step rather than treating it as a policy block. A ``deny`` is a
-        proven violation - do not blindly retry."""
+        proven violation - do not blindly retry.
+
+        ``acknowledge_indeterminate`` - when True, accept the default posture's
+        verdict on an indeterminate step (a declared input was absent and the
+        policy does not handle it). An agent that has SEEN the ``missing_inputs``
+        + ``posture_verdict`` warning may self-acknowledge and proceed - the
+        agent's choice, exactly as a human's."""
         action: dict = {"tool": tool, "args": args or {}}
         body: dict = {"action": action}
         if context is not None:
             body["context"] = context
+        if acknowledge_indeterminate:
+            body["acknowledge_indeterminate"] = True
         return self._request(
             "POST", f"/api/v1/agent-sessions/{session_id}/step", json=body)
 

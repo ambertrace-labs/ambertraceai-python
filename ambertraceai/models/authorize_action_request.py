@@ -23,6 +23,10 @@ class AuthorizeActionRequest:
     """
     Attributes:
         action (ToolCall):
+        acknowledge_indeterminate (bool | Unset): When true, acknowledge that one or more declared inputs were absent
+            and the verdict is indeterminate, accepting the default posture's verdict. Without this flag, an action missing
+            a required input that the policy does not explicitly handle returns status 'indeterminate' (a blocker, not a
+            denial). With the flag, the default posture decides (e.g. permit for a default_allow gate). Default: False.
         context (AuthorizeActionRequestContextType0 | None | Unset): Optional contextual facts the policy reasons over
             (e.g. an external signal, a flag, a classifier output). Merged with args as candidate client_facts; args wins on
             a key collision. A required-but-missing contextual fact yields a deny. Each value may be a bare scalar OR a
@@ -44,6 +48,7 @@ class AuthorizeActionRequest:
     """
 
     action: ToolCall
+    acknowledge_indeterminate: bool | Unset = False
     context: AuthorizeActionRequestContextType0 | None | Unset = UNSET
     predictions: AuthorizeActionRequestPredictionsType0 | None | Unset = UNSET
     relations: AuthorizeActionRequestRelationsType0 | None | Unset = UNSET
@@ -55,6 +60,8 @@ class AuthorizeActionRequest:
         from ..models.authorize_action_request_relations_type_0 import AuthorizeActionRequestRelationsType0
 
         action = self.action.to_dict()
+
+        acknowledge_indeterminate = self.acknowledge_indeterminate
 
         context: dict[str, Any] | None | Unset
         if isinstance(self.context, Unset):
@@ -87,6 +94,8 @@ class AuthorizeActionRequest:
                 "action": action,
             }
         )
+        if acknowledge_indeterminate is not UNSET:
+            field_dict["acknowledge_indeterminate"] = acknowledge_indeterminate
         if context is not UNSET:
             field_dict["context"] = context
         if predictions is not UNSET:
@@ -105,6 +114,8 @@ class AuthorizeActionRequest:
 
         d = dict(src_dict)
         action = ToolCall.from_dict(d.pop("action"))
+
+        acknowledge_indeterminate = d.pop("acknowledge_indeterminate", UNSET)
 
         def _parse_context(data: object) -> AuthorizeActionRequestContextType0 | None | Unset:
             if data is None:
@@ -159,6 +170,7 @@ class AuthorizeActionRequest:
 
         authorize_action_request = cls(
             action=action,
+            acknowledge_indeterminate=acknowledge_indeterminate,
             context=context,
             predictions=predictions,
             relations=relations,

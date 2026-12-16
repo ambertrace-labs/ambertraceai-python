@@ -71,8 +71,10 @@ from .decision_logic_summary import DecisionLogicSummary
 from .decision_provenance_response import DecisionProvenanceResponse
 from .decision_provenance_response_decision import DecisionProvenanceResponseDecision
 from .decision_table_in import DecisionTableIn
+from .decision_table_in_absent_verdicts_type_0 import DecisionTableInAbsentVerdictsType0
 from .decision_table_in_mode import DecisionTableInMode
 from .decision_table_out import DecisionTableOut
+from .decision_table_out_absent_verdicts_type_0 import DecisionTableOutAbsentVerdictsType0
 from .decision_table_out_advisories_item import DecisionTableOutAdvisoriesItem
 from .decision_table_out_rows_item import DecisionTableOutRowsItem
 from .decision_table_row_in import DecisionTableRowIn
@@ -334,8 +336,10 @@ __all__ = (
     "DecisionProvenanceResponse",
     "DecisionProvenanceResponseDecision",
     "DecisionTableIn",
+    "DecisionTableInAbsentVerdictsType0",
     "DecisionTableInMode",
     "DecisionTableOut",
+    "DecisionTableOutAbsentVerdictsType0",
     "DecisionTableOutAdvisoriesItem",
     "DecisionTableOutRowsItem",
     "DecisionTableRowIn",

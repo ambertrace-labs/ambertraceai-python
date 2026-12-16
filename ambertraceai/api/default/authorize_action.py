@@ -85,7 +85,10 @@ def sync_detailed(
     (identical shape to the query route: `missing_atoms`, `deciding_rule`, `rejected_facts`,
     `stalled_stage`). INVARIANT: for `indeterminate` and `unavailable` the `permitted` flag stays false
     and `proof_checked` stays false — `status`/`missing_inputs` are DESCRIPTIVE ONLY and never authorize
-    execution.
+    execution. Set `acknowledge_indeterminate` to true to accept the default posture's verdict when the
+    action is indeterminate (a declared input was absent and the policy does not handle it). The
+    response then carries `posture_verdict` (the default row's verdict) and `unevaluable_rules` (which
+    rules could not evaluate).
 
     Preview capability, enabled per-deployment; 404 when not enabled on your deployment.
 
@@ -135,7 +138,10 @@ def sync(
     (identical shape to the query route: `missing_atoms`, `deciding_rule`, `rejected_facts`,
     `stalled_stage`). INVARIANT: for `indeterminate` and `unavailable` the `permitted` flag stays false
     and `proof_checked` stays false — `status`/`missing_inputs` are DESCRIPTIVE ONLY and never authorize
-    execution.
+    execution. Set `acknowledge_indeterminate` to true to accept the default posture's verdict when the
+    action is indeterminate (a declared input was absent and the policy does not handle it). The
+    response then carries `posture_verdict` (the default row's verdict) and `unevaluable_rules` (which
+    rules could not evaluate).
 
     Preview capability, enabled per-deployment; 404 when not enabled on your deployment.
 
@@ -180,7 +186,10 @@ async def asyncio_detailed(
     (identical shape to the query route: `missing_atoms`, `deciding_rule`, `rejected_facts`,
     `stalled_stage`). INVARIANT: for `indeterminate` and `unavailable` the `permitted` flag stays false
     and `proof_checked` stays false — `status`/`missing_inputs` are DESCRIPTIVE ONLY and never authorize
-    execution.
+    execution. Set `acknowledge_indeterminate` to true to accept the default posture's verdict when the
+    action is indeterminate (a declared input was absent and the policy does not handle it). The
+    response then carries `posture_verdict` (the default row's verdict) and `unevaluable_rules` (which
+    rules could not evaluate).
 
     Preview capability, enabled per-deployment; 404 when not enabled on your deployment.
 
@@ -228,7 +237,10 @@ async def asyncio(
     (identical shape to the query route: `missing_atoms`, `deciding_rule`, `rejected_facts`,
     `stalled_stage`). INVARIANT: for `indeterminate` and `unavailable` the `permitted` flag stays false
     and `proof_checked` stays false — `status`/`missing_inputs` are DESCRIPTIVE ONLY and never authorize
-    execution.
+    execution. Set `acknowledge_indeterminate` to true to accept the default posture's verdict when the
+    action is indeterminate (a declared input was absent and the policy does not handle it). The
+    response then carries `posture_verdict` (the default row's verdict) and `unevaluable_rules` (which
+    rules could not evaluate).
 
     Preview capability, enabled per-deployment; 404 when not enabled on your deployment.
 

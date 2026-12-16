@@ -341,9 +341,9 @@ reachable at `api.agent_policy.*`:
 | `author(policy_text, *, decision_table=None)` | Compile an English policy into a verified gate over a Decision Table (default: the binary `{permit, deny}`; declare `escalate` / `hold` / … rows to keep an open outcome vocabulary); returns `{platform, admitted, rejected, policy_text, decision_table, warnings, unreached_rows}` |
 | `status()` | The live gate: active policy, admitted controls (English), the declared `input_fields` an action must supply, and advisory `findings`. Findings are computed when the policy is compiled, not on read: `findings_compiled_at` / `findings_compiler_build` / `running_build` say when and by which build, and `findings_stale` is `True` after a platform deploy — re-run `author(policy_text)` to regenerate them (a fix to the probe check, e.g. false `V6_probe_mismatch` on multi-action gates, only reaches an existing policy that way) |
 | `examples()` | The built-in example-policy library (`[{id, domain_label, title, policy_text, try_hint}, ...]`) — ready-to-author policies |
-| `authorize_action(platform_id, *, tool, args, context, relations, predictions)` | Gate ONE proposed tool-call — permit/deny **with proof**. `relations` supplies a per-request set (e.g. quorum sign-offs); `predictions={role: {model_id, as_of}}` fans a verified forecast in (deny-on-failure) |
+| `authorize_action(platform_id, *, tool, args, context, relations, predictions, acknowledge_indeterminate)` | Gate ONE proposed tool-call — permit/deny **with proof**. An action missing an input the policy reads but does not handle is `status="indeterminate"` (never a permit; see `missing_inputs`, `unevaluable_rules`, `posture_verdict`); `acknowledge_indeterminate=True` accepts the default posture's verdict. `relations` supplies a per-request set (e.g. quorum sign-offs); `predictions={role: {model_id, as_of}}` fans a verified forecast in (deny-on-failure) |
 | `create_session(*, platform_id, goal)` | Open a mediated session (the gate is the sole executor) for a cumulative obligation |
-| `step(session_id, *, tool, args, context)` | Mediate one action in a session: gate → execute-on-permit / block-on-deny |
+| `step(session_id, *, tool, args, context, acknowledge_indeterminate)` | Mediate one action in a session: gate → execute-on-permit / block-on-deny |
 | `get_session(session_id)` | Fetch a session and its full mediated step trace |
 
 ```python
@@ -1027,6 +1027,18 @@ Agent/LLM orientation: [`AGENTS.md`](AGENTS.md)
 ## Changelog
 
 ### Next release
+
+### 2.22.0
+
+- **Indeterminate verdicts + acknowledge.** An Agent Policy Gate action that omits a declared
+  input the policy reads but does not handle (no rule on its absence) now returns
+  `status="indeterminate"` with `permitted=False` on `authorize_action` — including on
+  `default_allow` gates, which previously permitted it. The response names `missing_inputs`,
+  `unevaluable_rules` (which rules could not evaluate) and `posture_verdict` (what the default
+  posture would decide). Pass `acknowledge_indeterminate=True` to `authorize_action` (or
+  `step`, so an agent that has seen the warning can proceed) to accept the default posture's
+  verdict as a decided result, or supply the input. An absence the policy explicitly handles
+  stays decided. See `examples/89_indeterminate_acknowledge.py`.
 
 ### 2.21.1
 

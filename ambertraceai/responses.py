@@ -82,13 +82,20 @@ class DecisionTable(TypedDict, total=False):
     ``advisories`` (on the ``set_decision_table`` / ``domains.create`` response
     only) lists non-blocking notes on the table you just declared, each
     ``{check, kind, row, message}`` (e.g. a label whose usual meaning is the
-    opposite of its declared polarity); the table is stored exactly as declared."""
+    opposite of its declared polarity); the table is stored exactly as declared.
+
+    ``absent_verdicts`` maps an input field name to what its ABSENCE decides: a row
+    label or id (a definite verdict) or ``"indeterminate"`` (the gate blocks and
+    asks the caller to acknowledge). A field left undeclared defaults to
+    ``"indeterminate"``; ``agent_policy.status`` echoes the resolved per-field list
+    as ``absent_field_verdicts``."""
 
     mode: str  # "ladder" | "partition"
     rows: Required[list[DecisionTableRow]]
     provenance: str
     applied: str  # "inferred" | "confirmed"
     guessed: list[str] | None
+    absent_verdicts: dict[str, str] | None
     advisories: list[JsonDict]
 
 
@@ -688,6 +695,11 @@ class AuthorizeActionResult(TypedDict, total=False):
     missing_inputs: list[str]
     stalled_stage: str | None
     query_diagnostics: JsonDict
+    # On status == "indeterminate": which authored rules could not evaluate
+    # ([{rule, description, fields}]) and what the default posture would decide
+    # on acknowledge ({decision, outcome, permitted}).
+    unevaluable_rules: list[JsonDict]
+    posture_verdict: JsonDict | None
 
 
 class SessionStep(TypedDict, total=False):

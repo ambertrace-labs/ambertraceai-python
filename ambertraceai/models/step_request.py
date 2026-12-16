@@ -20,6 +20,10 @@ T = TypeVar("T", bound="StepRequest")
 class StepRequest:
     """
     Attributes:
+        acknowledge_indeterminate (bool | Unset): When true, acknowledge an indeterminate verdict on the step (a
+            declared input was absent and the policy does not handle its absence), accepting the default posture's verdict.
+            An agent that has SEEN the missing_inputs + posture_verdict warning may self-ACK and proceed -- the agent's
+            choice, exactly as a human's. Default: False.
         action (None | ToolCall | Unset): Explicit tool call to mediate. When omitted, the sample agent proposes one
             (runs in the background; the step returns 202).
         context (None | StepRequestContextType0 | Unset): Optional contextual facts for this step (see
@@ -28,6 +32,7 @@ class StepRequest:
             policy action (demo: blocked with proof). Only affects the agent-proposed path. Default: False.
     """
 
+    acknowledge_indeterminate: bool | Unset = False
     action: None | ToolCall | Unset = UNSET
     context: None | StepRequestContextType0 | Unset = UNSET
     feed_poison: bool | Unset = False
@@ -36,6 +41,8 @@ class StepRequest:
     def to_dict(self) -> dict[str, Any]:
         from ..models.step_request_context_type_0 import StepRequestContextType0
         from ..models.tool_call import ToolCall
+
+        acknowledge_indeterminate = self.acknowledge_indeterminate
 
         action: dict[str, Any] | None | Unset
         if isinstance(self.action, Unset):
@@ -58,6 +65,8 @@ class StepRequest:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
+        if acknowledge_indeterminate is not UNSET:
+            field_dict["acknowledge_indeterminate"] = acknowledge_indeterminate
         if action is not UNSET:
             field_dict["action"] = action
         if context is not UNSET:
@@ -73,6 +82,7 @@ class StepRequest:
         from ..models.tool_call import ToolCall
 
         d = dict(src_dict)
+        acknowledge_indeterminate = d.pop("acknowledge_indeterminate", UNSET)
 
         def _parse_action(data: object) -> None | ToolCall | Unset:
             if data is None:
@@ -111,6 +121,7 @@ class StepRequest:
         feed_poison = d.pop("feed_poison", UNSET)
 
         step_request = cls(
+            acknowledge_indeterminate=acknowledge_indeterminate,
             action=action,
             context=context,
             feed_poison=feed_poison,

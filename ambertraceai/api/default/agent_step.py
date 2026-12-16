@@ -80,7 +80,10 @@ def sync_detailed(
     `decided` | `indeterminate` | `unavailable`, `outcome` `permit` | `deny` | null — plus
     `missing_inputs` / `stalled_stage` / `query_diagnostics` on an `indeterminate` status. A step
     executes ONLY on a certified permit (`permitted` AND `proof_checked`); `indeterminate` /
-    `unavailable` are non-permits that never execute (`executed=false`). Feature-flagged.
+    `unavailable` are non-permits that never execute (`executed=false`). An explicit step may set
+    `acknowledge_indeterminate` to true to accept the default posture's verdict after seeing the warning
+    (the agent-parity ACK -- an agent that has seen `missing_inputs` + `posture_verdict` can self-ACK,
+    exactly as a human). Feature-flagged.
 
     Args:
         sid (str): Agent session id
@@ -123,7 +126,10 @@ def sync(
     `decided` | `indeterminate` | `unavailable`, `outcome` `permit` | `deny` | null — plus
     `missing_inputs` / `stalled_stage` / `query_diagnostics` on an `indeterminate` status. A step
     executes ONLY on a certified permit (`permitted` AND `proof_checked`); `indeterminate` /
-    `unavailable` are non-permits that never execute (`executed=false`). Feature-flagged.
+    `unavailable` are non-permits that never execute (`executed=false`). An explicit step may set
+    `acknowledge_indeterminate` to true to accept the default posture's verdict after seeing the warning
+    (the agent-parity ACK -- an agent that has seen `missing_inputs` + `posture_verdict` can self-ACK,
+    exactly as a human). Feature-flagged.
 
     Args:
         sid (str): Agent session id
@@ -161,7 +167,10 @@ async def asyncio_detailed(
     `decided` | `indeterminate` | `unavailable`, `outcome` `permit` | `deny` | null — plus
     `missing_inputs` / `stalled_stage` / `query_diagnostics` on an `indeterminate` status. A step
     executes ONLY on a certified permit (`permitted` AND `proof_checked`); `indeterminate` /
-    `unavailable` are non-permits that never execute (`executed=false`). Feature-flagged.
+    `unavailable` are non-permits that never execute (`executed=false`). An explicit step may set
+    `acknowledge_indeterminate` to true to accept the default posture's verdict after seeing the warning
+    (the agent-parity ACK -- an agent that has seen `missing_inputs` + `posture_verdict` can self-ACK,
+    exactly as a human). Feature-flagged.
 
     Args:
         sid (str): Agent session id
@@ -202,7 +211,10 @@ async def asyncio(
     `decided` | `indeterminate` | `unavailable`, `outcome` `permit` | `deny` | null — plus
     `missing_inputs` / `stalled_stage` / `query_diagnostics` on an `indeterminate` status. A step
     executes ONLY on a certified permit (`permitted` AND `proof_checked`); `indeterminate` /
-    `unavailable` are non-permits that never execute (`executed=false`). Feature-flagged.
+    `unavailable` are non-permits that never execute (`executed=false`). An explicit step may set
+    `acknowledge_indeterminate` to true to accept the default posture's verdict after seeing the warning
+    (the agent-parity ACK -- an agent that has seen `missing_inputs` + `posture_verdict` can self-ACK,
+    exactly as a human). Feature-flagged.
 
     Args:
         sid (str): Agent session id

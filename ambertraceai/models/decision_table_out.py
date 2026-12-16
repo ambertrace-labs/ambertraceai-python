@@ -9,6 +9,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.decision_table_out_absent_verdicts_type_0 import DecisionTableOutAbsentVerdictsType0
     from ..models.decision_table_out_advisories_item import DecisionTableOutAdvisoriesItem
     from ..models.decision_table_out_rows_item import DecisionTableOutRowsItem
 
@@ -24,6 +25,8 @@ class DecisionTableOut:
         mode (str):
         provenance (str):
         rows (list[DecisionTableOutRowsItem]):
+        absent_verdicts (DecisionTableOutAbsentVerdictsType0 | None | Unset): Per-input verdict for an ABSENT field (row
+            label/id or 'indeterminate'); absent when none declared.
         advisories (list[DecisionTableOutAdvisoriesItem] | Unset): Advisory notes on the table you just declared (e.g. a
             label whose usual meaning is the opposite of its `permits`); each {check, kind, row, message}. Never blocks or
             alters the table, which is stored exactly as declared.
@@ -35,11 +38,14 @@ class DecisionTableOut:
     mode: str
     provenance: str
     rows: list[DecisionTableOutRowsItem]
+    absent_verdicts: DecisionTableOutAbsentVerdictsType0 | None | Unset = UNSET
     advisories: list[DecisionTableOutAdvisoriesItem] | Unset = UNSET
     guessed: list[str] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.decision_table_out_absent_verdicts_type_0 import DecisionTableOutAbsentVerdictsType0
+
         applied = self.applied
 
         mode = self.mode
@@ -50,6 +56,14 @@ class DecisionTableOut:
         for rows_item_data in self.rows:
             rows_item = rows_item_data.to_dict()
             rows.append(rows_item)
+
+        absent_verdicts: dict[str, Any] | None | Unset
+        if isinstance(self.absent_verdicts, Unset):
+            absent_verdicts = UNSET
+        elif isinstance(self.absent_verdicts, DecisionTableOutAbsentVerdictsType0):
+            absent_verdicts = self.absent_verdicts.to_dict()
+        else:
+            absent_verdicts = self.absent_verdicts
 
         advisories: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.advisories, Unset):
@@ -77,6 +91,8 @@ class DecisionTableOut:
                 "rows": rows,
             }
         )
+        if absent_verdicts is not UNSET:
+            field_dict["absent_verdicts"] = absent_verdicts
         if advisories is not UNSET:
             field_dict["advisories"] = advisories
         if guessed is not UNSET:
@@ -86,6 +102,7 @@ class DecisionTableOut:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.decision_table_out_absent_verdicts_type_0 import DecisionTableOutAbsentVerdictsType0
         from ..models.decision_table_out_advisories_item import DecisionTableOutAdvisoriesItem
         from ..models.decision_table_out_rows_item import DecisionTableOutRowsItem
 
@@ -102,6 +119,23 @@ class DecisionTableOut:
             rows_item = DecisionTableOutRowsItem.from_dict(rows_item_data)
 
             rows.append(rows_item)
+
+        def _parse_absent_verdicts(data: object) -> DecisionTableOutAbsentVerdictsType0 | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                absent_verdicts_type_0 = DecisionTableOutAbsentVerdictsType0.from_dict(data)
+
+                return absent_verdicts_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(DecisionTableOutAbsentVerdictsType0 | None | Unset, data)
+
+        absent_verdicts = _parse_absent_verdicts(d.pop("absent_verdicts", UNSET))
 
         _advisories = d.pop("advisories", UNSET)
         advisories: list[DecisionTableOutAdvisoriesItem] | Unset = UNSET
@@ -134,6 +168,7 @@ class DecisionTableOut:
             mode=mode,
             provenance=provenance,
             rows=rows,
+            absent_verdicts=absent_verdicts,
             advisories=advisories,
             guessed=guessed,
         )
