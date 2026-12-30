@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...models.verify_property_request import VerifyPropertyRequest
 from ...models.verify_property_started import VerifyPropertyStarted
@@ -36,11 +37,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> VerifyPropertyStarted | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel] | None:
     if response.status_code == 202:
         response_202 = VerifyPropertyStarted.from_dict(response.json())
 
         return response_202
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -60,7 +66,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[VerifyPropertyStarted | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +80,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: VerifyPropertyRequest,
-) -> Response[VerifyPropertyStarted | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel]]:
     r"""Certify a universal property over a finite space (certified search, async)
 
      Certified search: decides a UNIVERSAL claim (\"for every profile and every deviation ...\") over a
@@ -117,7 +123,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[VerifyPropertyStarted | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -137,7 +143,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: VerifyPropertyRequest,
-) -> VerifyPropertyStarted | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel] | None:
     r"""Certify a universal property over a finite space (certified search, async)
 
      Certified search: decides a UNIVERSAL claim (\"for every profile and every deviation ...\") over a
@@ -180,7 +186,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        VerifyPropertyStarted | list[ValidationErrorModel]
+        PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -195,7 +201,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: VerifyPropertyRequest,
-) -> Response[VerifyPropertyStarted | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel]]:
     r"""Certify a universal property over a finite space (certified search, async)
 
      Certified search: decides a UNIVERSAL claim (\"for every profile and every deviation ...\") over a
@@ -238,7 +244,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[VerifyPropertyStarted | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -256,7 +262,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: VerifyPropertyRequest,
-) -> VerifyPropertyStarted | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel] | None:
     r"""Certify a universal property over a finite space (certified search, async)
 
      Certified search: decides a UNIVERSAL claim (\"for every profile and every deviation ...\") over a
@@ -299,7 +305,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        VerifyPropertyStarted | list[ValidationErrorModel]
+        PaymentRequiredError | VerifyPropertyStarted | list[ValidationErrorModel]
     """
 
     return (

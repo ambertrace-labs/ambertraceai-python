@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.template_out import TemplateOut
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import Response
@@ -27,11 +28,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> TemplateOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | TemplateOut | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = TemplateOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -51,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[TemplateOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -64,7 +70,7 @@ def sync_detailed(
     id: int,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[TemplateOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]:
     """List rule templates
 
      Returns all rule templates defined for a domain.
@@ -77,7 +83,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TemplateOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -95,7 +101,7 @@ def sync(
     id: int,
     *,
     client: AuthenticatedClient | Client,
-) -> TemplateOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | TemplateOut | list[ValidationErrorModel] | None:
     """List rule templates
 
      Returns all rule templates defined for a domain.
@@ -108,7 +114,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TemplateOut | list[ValidationErrorModel]
+        PaymentRequiredError | TemplateOut | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -121,7 +127,7 @@ async def asyncio_detailed(
     id: int,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[TemplateOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]:
     """List rule templates
 
      Returns all rule templates defined for a domain.
@@ -134,7 +140,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TemplateOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -150,7 +156,7 @@ async def asyncio(
     id: int,
     *,
     client: AuthenticatedClient | Client,
-) -> TemplateOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | TemplateOut | list[ValidationErrorModel] | None:
     """List rule templates
 
      Returns all rule templates defined for a domain.
@@ -163,7 +169,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TemplateOut | list[ValidationErrorModel]
+        PaymentRequiredError | TemplateOut | list[ValidationErrorModel]
     """
 
     return (

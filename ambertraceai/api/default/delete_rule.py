@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.rule_delete_out import RuleDeleteOut
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import Response
@@ -29,11 +30,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> RuleDeleteOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = RuleDeleteOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -53,7 +59,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[RuleDeleteOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -67,7 +73,7 @@ def sync_detailed(
     rid: int,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[RuleDeleteOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel]]:
     """Delete rule
 
      Permanently deletes a rule from a platform. Returns 200 with {deleted: true}; 404 if the rule does
@@ -82,7 +88,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RuleDeleteOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -102,7 +108,7 @@ def sync(
     rid: int,
     *,
     client: AuthenticatedClient | Client,
-) -> RuleDeleteOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel] | None:
     """Delete rule
 
      Permanently deletes a rule from a platform. Returns 200 with {deleted: true}; 404 if the rule does
@@ -117,7 +123,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RuleDeleteOut | list[ValidationErrorModel]
+        PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -132,7 +138,7 @@ async def asyncio_detailed(
     rid: int,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[RuleDeleteOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel]]:
     """Delete rule
 
      Permanently deletes a rule from a platform. Returns 200 with {deleted: true}; 404 if the rule does
@@ -147,7 +153,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RuleDeleteOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -165,7 +171,7 @@ async def asyncio(
     rid: int,
     *,
     client: AuthenticatedClient | Client,
-) -> RuleDeleteOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel] | None:
     """Delete rule
 
      Permanently deletes a rule from a platform. Returns 200 with {deleted: true}; 404 if the rule does
@@ -180,7 +186,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RuleDeleteOut | list[ValidationErrorModel]
+        PaymentRequiredError | RuleDeleteOut | list[ValidationErrorModel]
     """
 
     return (

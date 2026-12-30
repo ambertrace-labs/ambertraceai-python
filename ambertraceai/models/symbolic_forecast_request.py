@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -27,6 +27,9 @@ class SymbolicForecastRequest:
             prediction_config_id (int): ID of a prediction config on this platform. The config supplies the target_field,
                 time_index_field, horizon, and feature_fields the forecaster fits over. The config need NOT be trained (the
                 symbolic forecaster is independent of the trained neural model).
+            approach (Literal['best'] | None | Unset): Which tier's forecast is served. Omit (null) for the default composed
+                forecast; 'best' serves the tier with the best holdout score on the config's objective (the response's
+                'served_tier' names it).
             as_of (None | str | Unset): The forecast period — the ALIGNMENT KEY every consuming decision must share. A
                 downstream decision fanning in several predictions is refused on a mismatched-period or missing named model.
                 Free-form period label (e.g. an ISO date '2026-06-30' or a period tag).
@@ -71,6 +74,7 @@ class SymbolicForecastRequest:
     """
 
     prediction_config_id: int
+    approach: Literal["best"] | None | Unset = UNSET
     as_of: None | str | Unset = UNSET
     compact_certification: bool | Unset = True
     entity: None | str | Unset = UNSET
@@ -91,6 +95,12 @@ class SymbolicForecastRequest:
         )
 
         prediction_config_id = self.prediction_config_id
+
+        approach: Literal["best"] | None | Unset
+        if isinstance(self.approach, Unset):
+            approach = UNSET
+        else:
+            approach = self.approach
 
         as_of: None | str | Unset
         if isinstance(self.as_of, Unset):
@@ -161,6 +171,8 @@ class SymbolicForecastRequest:
                 "prediction_config_id": prediction_config_id,
             }
         )
+        if approach is not UNSET:
+            field_dict["approach"] = approach
         if as_of is not UNSET:
             field_dict["as_of"] = as_of
         if compact_certification is not UNSET:
@@ -196,6 +208,19 @@ class SymbolicForecastRequest:
 
         d = dict(src_dict)
         prediction_config_id = d.pop("prediction_config_id")
+
+        def _parse_approach(data: object) -> Literal["best"] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            approach_type_0 = cast(Literal["best"], data)
+            if approach_type_0 != "best":
+                raise ValueError(f"approach_type_0 must match const 'best', got '{approach_type_0}'")
+            return approach_type_0
+            return cast(Literal["best"] | None | Unset, data)
+
+        approach = _parse_approach(d.pop("approach", UNSET))
 
         def _parse_as_of(data: object) -> None | str | Unset:
             if data is None:
@@ -294,6 +319,7 @@ class SymbolicForecastRequest:
 
         symbolic_forecast_request = cls(
             prediction_config_id=prediction_config_id,
+            approach=approach,
             as_of=as_of,
             compact_certification=compact_certification,
             entity=entity,

@@ -8,6 +8,7 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.get_job_type_type_0 import GetJobTypeType0
 from ...models.job_out import JobOut
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import UNSET, Response, Unset
 
@@ -47,11 +48,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> JobOut | list[ValidationErrorModel] | None:
+) -> JobOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = JobOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -71,7 +77,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[JobOut | list[ValidationErrorModel]]:
+) -> Response[JobOut | PaymentRequiredError | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -86,7 +92,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     type_: GetJobTypeType0 | None | Unset = UNSET,
     include_result: bool | Unset = True,
-) -> Response[JobOut | list[ValidationErrorModel]]:
+) -> Response[JobOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Get job status
 
      Polls the status of an async job (cleaning, platform build, ontology build, prediction training, or
@@ -115,7 +121,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[JobOut | list[ValidationErrorModel]]
+        Response[JobOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -137,7 +143,7 @@ def sync(
     client: AuthenticatedClient | Client,
     type_: GetJobTypeType0 | None | Unset = UNSET,
     include_result: bool | Unset = True,
-) -> JobOut | list[ValidationErrorModel] | None:
+) -> JobOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Get job status
 
      Polls the status of an async job (cleaning, platform build, ontology build, prediction training, or
@@ -166,7 +172,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        JobOut | list[ValidationErrorModel]
+        JobOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -183,7 +189,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     type_: GetJobTypeType0 | None | Unset = UNSET,
     include_result: bool | Unset = True,
-) -> Response[JobOut | list[ValidationErrorModel]]:
+) -> Response[JobOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Get job status
 
      Polls the status of an async job (cleaning, platform build, ontology build, prediction training, or
@@ -212,7 +218,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[JobOut | list[ValidationErrorModel]]
+        Response[JobOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -232,7 +238,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     type_: GetJobTypeType0 | None | Unset = UNSET,
     include_result: bool | Unset = True,
-) -> JobOut | list[ValidationErrorModel] | None:
+) -> JobOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Get job status
 
      Polls the status of an async job (cleaning, platform build, ontology build, prediction training, or
@@ -261,7 +267,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        JobOut | list[ValidationErrorModel]
+        JobOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return (

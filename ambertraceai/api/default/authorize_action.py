@@ -7,6 +7,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.authorize_action_request import AuthorizeActionRequest
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import Response
 
@@ -35,7 +36,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | list[ValidationErrorModel] | None:
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
+
     if response.status_code == 422:
         response_422 = []
         _response_422 = response.json()
@@ -54,7 +60,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -68,7 +74,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: AuthorizeActionRequest,
-) -> Response[list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | list[ValidationErrorModel]]:
     r"""Authorize an agent tool-call against the verified policy
 
      Proof-carrying gate. Maps the action's args + context to the certified facts the policy reasons
@@ -101,7 +107,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ValidationErrorModel]]
+        Response[PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -121,7 +127,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: AuthorizeActionRequest,
-) -> list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | list[ValidationErrorModel] | None:
     r"""Authorize an agent tool-call against the verified policy
 
      Proof-carrying gate. Maps the action's args + context to the certified facts the policy reasons
@@ -154,7 +160,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ValidationErrorModel]
+        PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -169,7 +175,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: AuthorizeActionRequest,
-) -> Response[list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | list[ValidationErrorModel]]:
     r"""Authorize an agent tool-call against the verified policy
 
      Proof-carrying gate. Maps the action's args + context to the certified facts the policy reasons
@@ -202,7 +208,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ValidationErrorModel]]
+        Response[PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -220,7 +226,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: AuthorizeActionRequest,
-) -> list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | list[ValidationErrorModel] | None:
     r"""Authorize an agent tool-call against the verified policy
 
      Proof-carrying gate. Maps the action's args + context to the certified facts the policy reasons
@@ -253,7 +259,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ValidationErrorModel]
+        PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return (

@@ -8,6 +8,7 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.dataset_derive_request import DatasetDeriveRequest
 from ...models.dataset_out import DatasetOut
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import Response
 
@@ -36,11 +37,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> DatasetOut | list[ValidationErrorModel] | None:
+) -> DatasetOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = DatasetOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -60,7 +66,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[DatasetOut | list[ValidationErrorModel]]:
+) -> Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +80,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: DatasetDeriveRequest,
-) -> Response[DatasetOut | list[ValidationErrorModel]]:
+) -> Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Derive an arithmetic column
 
      Computes ONE new column as a fixed binary arithmetic expression over TWO existing columns
@@ -100,7 +106,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[DatasetOut | list[ValidationErrorModel]]
+        Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -120,7 +126,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: DatasetDeriveRequest,
-) -> DatasetOut | list[ValidationErrorModel] | None:
+) -> DatasetOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Derive an arithmetic column
 
      Computes ONE new column as a fixed binary arithmetic expression over TWO existing columns
@@ -146,7 +152,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        DatasetOut | list[ValidationErrorModel]
+        DatasetOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -161,7 +167,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: DatasetDeriveRequest,
-) -> Response[DatasetOut | list[ValidationErrorModel]]:
+) -> Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Derive an arithmetic column
 
      Computes ONE new column as a fixed binary arithmetic expression over TWO existing columns
@@ -187,7 +193,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[DatasetOut | list[ValidationErrorModel]]
+        Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -205,7 +211,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: DatasetDeriveRequest,
-) -> DatasetOut | list[ValidationErrorModel] | None:
+) -> DatasetOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Derive an arithmetic column
 
      Computes ONE new column as a fixed binary arithmetic expression over TWO existing columns
@@ -231,7 +237,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        DatasetOut | list[ValidationErrorModel]
+        DatasetOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return (

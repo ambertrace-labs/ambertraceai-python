@@ -5,6 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.usage_stats_out import UsageStatsOut
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import Response
@@ -22,11 +23,16 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> UsageStatsOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = UsageStatsOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -46,7 +52,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[UsageStatsOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -58,7 +64,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[UsageStatsOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel]]:
     """Get usage stats
 
      Returns API usage statistics: total requests, total tokens, average response time, and remaining
@@ -70,7 +76,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[UsageStatsOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs()
@@ -85,7 +91,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> UsageStatsOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel] | None:
     """Get usage stats
 
      Returns API usage statistics: total requests, total tokens, average response time, and remaining
@@ -97,7 +103,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        UsageStatsOut | list[ValidationErrorModel]
+        PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -108,7 +114,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[UsageStatsOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel]]:
     """Get usage stats
 
      Returns API usage statistics: total requests, total tokens, average response time, and remaining
@@ -120,7 +126,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[UsageStatsOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs()
@@ -133,7 +139,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> UsageStatsOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel] | None:
     """Get usage stats
 
      Returns API usage statistics: total requests, total tokens, average response time, and remaining
@@ -145,7 +151,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        UsageStatsOut | list[ValidationErrorModel]
+        PaymentRequiredError | UsageStatsOut | list[ValidationErrorModel]
     """
 
     return (

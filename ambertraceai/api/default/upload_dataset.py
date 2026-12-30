@@ -6,6 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.dataset_out import DatasetOut
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import Response
 
@@ -22,11 +23,16 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> DatasetOut | list[ValidationErrorModel] | None:
+) -> DatasetOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     if response.status_code == 201:
         response_201 = DatasetOut.from_dict(response.json())
 
         return response_201
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -46,7 +52,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[DatasetOut | list[ValidationErrorModel]]:
+) -> Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -58,7 +64,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[DatasetOut | list[ValidationErrorModel]]:
+) -> Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Upload dataset
 
      Uploads a dataset file (CSV, JSON, JSONL, TSV, or XLSX up to 100 MB). After upload, status is
@@ -71,7 +77,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[DatasetOut | list[ValidationErrorModel]]
+        Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs()
@@ -86,7 +92,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> DatasetOut | list[ValidationErrorModel] | None:
+) -> DatasetOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Upload dataset
 
      Uploads a dataset file (CSV, JSON, JSONL, TSV, or XLSX up to 100 MB). After upload, status is
@@ -99,7 +105,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        DatasetOut | list[ValidationErrorModel]
+        DatasetOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -110,7 +116,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[DatasetOut | list[ValidationErrorModel]]:
+) -> Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Upload dataset
 
      Uploads a dataset file (CSV, JSON, JSONL, TSV, or XLSX up to 100 MB). After upload, status is
@@ -123,7 +129,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[DatasetOut | list[ValidationErrorModel]]
+        Response[DatasetOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs()
@@ -136,7 +142,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> DatasetOut | list[ValidationErrorModel] | None:
+) -> DatasetOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Upload dataset
 
      Uploads a dataset file (CSV, JSON, JSONL, TSV, or XLSX up to 100 MB). After upload, status is
@@ -149,7 +155,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        DatasetOut | list[ValidationErrorModel]
+        DatasetOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return (

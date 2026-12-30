@@ -1910,9 +1910,8 @@ class PlatformResource(_Resource):
     ) -> VerifyPropertyResult:
         """Certified search: prove a UNIVERSAL property over a finite space (async job).
 
-        The server runs the search as a background job (the checker is an external
-        process, so it can take tens of seconds): ``POST .../verify-property`` returns
-        202 ``{"job_id", "poll", ...}``. By DEFAULT (``wait=True``) this method polls
+        The search runs as an async background job (it can take tens of seconds):
+        ``POST .../verify-property`` returns 202 ``{"job_id", "poll", ...}``. By DEFAULT (``wait=True``) this method polls
         ``GET /api/v1/jobs/{job_id}`` every ``poll_interval`` seconds (default 5) until
         the job completes and returns the verdict as ONE blocking call -- raising
         :class:`AmbertraceError` if the job fails and :class:`TimeoutError` after
@@ -1925,7 +1924,7 @@ class PlatformResource(_Resource):
         EVERY deviation ...") and returns exactly one of:
 
         * ``result == "HOLDS"`` -- the property holds for every member of the space,
-          decided exhaustively by a machine-checked enumeration
+          a machine-checked exhaustive verdict
           (``certified == "exhaustive"``; ``search.space_size`` is |S|, the product of
           your declared domain sizes; ``search.complete`` is True);
         * ``result == "VIOLATED"`` -- a certified counterexample: ``witness`` is a
@@ -2774,6 +2773,7 @@ class PredictionResource(_Resource):
                           entity: str | None = None,
                           top_drivers_n: int | None = None,
                           compact_certification: bool = True,
+                          approach: str | None = None,
                           force_new: bool = False,
                           wait: bool = True,
                           timeout: float = 600.0,
@@ -2807,14 +2807,20 @@ class PredictionResource(_Resource):
         ``baseline`` is the neural reference value, and ``forecast.value`` is
         the forecast value with the driver-rule layer applied.
 
+        **Best tier (``approach='best'``).** By default the standard forecast is
+        served. Pass ``approach="best"`` to instead serve the tier whose holdout
+        score is best on the config's objective; the response's ``served_tier``
+        names it and ``objective_value`` is that tier's score.
+        ``include_fitted_series=True`` adds ``per_tier_skill``, the scores behind
+        the choice. See ``examples/90_best_tier_forecast.py``.
+
         **Rule Set Certification (``verified=True``).** The response also carries
-        ``set_certificate``: a machine-checked verdict on the induced driver-rule
-        SET itself, decided exhaustively by the proven ``searchcheck`` binary over
-        a grid of each feature's threshold cells. Shape ``{property, structure,
+        ``set_certificate``: a machine-checked, exhaustive verdict on the induced
+        driver-rule SET itself. Shape ``{property, structure,
         result, proof_checked, proof_summary, witness, search: {space_size, bound,
         complete}, n_rules, n_variables}``. A set whose rules tile ONE feature
-        (``structure='partition'``, detected: every cell fires exactly one rule)
-        is certified ``exactly_one_verdict`` (no contradictory directions); any other set (``structure='additive'``) is
+        (``structure='partition'`` — the rules tile one feature, each cell firing
+        exactly one rule) is certified ``exactly_one_verdict`` (no contradictory directions); any other set (``structure='additive'``) is
         certified ``no_contradictory_fire`` (no cell fires both ``up`` and
         ``down``). ``result`` is ``HOLDS``, ``VIOLATED`` (``witness`` names the
         counterexample cell, verdicts and rules) or ``ABSTAIN`` (a stated
@@ -3152,6 +3158,8 @@ class PredictionResource(_Resource):
         }
         if force_new:
             body["force_new"] = True
+        if approach is not None:
+            body["approach"] = approach
         if feature_overrides is not None:
             body["feature_overrides"] = feature_overrides
         # Addressing handles — thread a semantic name/role + the as_of

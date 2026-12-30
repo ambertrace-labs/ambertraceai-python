@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.query_request import QueryRequest
 from ...models.query_response import QueryResponse
 from ...models.validation_error_model import ValidationErrorModel
@@ -36,11 +37,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> QueryResponse | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | QueryResponse | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = QueryResponse.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -60,7 +66,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[QueryResponse | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | QueryResponse | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +80,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: QueryRequest,
-) -> Response[QueryResponse | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | QueryResponse | list[ValidationErrorModel]]:
     r"""Run neurosymbolic query
 
      Answers a query against the platform: returns the answer with its explainability trace, applying the
@@ -113,7 +119,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[QueryResponse | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | QueryResponse | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -133,7 +139,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: QueryRequest,
-) -> QueryResponse | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | QueryResponse | list[ValidationErrorModel] | None:
     r"""Run neurosymbolic query
 
      Answers a query against the platform: returns the answer with its explainability trace, applying the
@@ -172,7 +178,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        QueryResponse | list[ValidationErrorModel]
+        PaymentRequiredError | QueryResponse | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -187,7 +193,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: QueryRequest,
-) -> Response[QueryResponse | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | QueryResponse | list[ValidationErrorModel]]:
     r"""Run neurosymbolic query
 
      Answers a query against the platform: returns the answer with its explainability trace, applying the
@@ -226,7 +232,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[QueryResponse | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | QueryResponse | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -244,7 +250,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: QueryRequest,
-) -> QueryResponse | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | QueryResponse | list[ValidationErrorModel] | None:
     r"""Run neurosymbolic query
 
      Answers a query against the platform: returns the answer with its explainability trace, applying the
@@ -283,7 +289,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        QueryResponse | list[ValidationErrorModel]
+        PaymentRequiredError | QueryResponse | list[ValidationErrorModel]
     """
 
     return (

@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.template_create import TemplateCreate
 from ...models.template_out import TemplateOut
 from ...models.validation_error_model import ValidationErrorModel
@@ -36,11 +37,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> TemplateOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | TemplateOut | list[ValidationErrorModel] | None:
     if response.status_code == 201:
         response_201 = TemplateOut.from_dict(response.json())
 
         return response_201
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -60,7 +66,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[TemplateOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +80,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: TemplateCreate,
-) -> Response[TemplateOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]:
     """Create rule template
 
      Creates a rule template for a domain. Templates define reusable rule patterns with condition/action
@@ -89,7 +95,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TemplateOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -109,7 +115,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: TemplateCreate,
-) -> TemplateOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | TemplateOut | list[ValidationErrorModel] | None:
     """Create rule template
 
      Creates a rule template for a domain. Templates define reusable rule patterns with condition/action
@@ -124,7 +130,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TemplateOut | list[ValidationErrorModel]
+        PaymentRequiredError | TemplateOut | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -139,7 +145,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: TemplateCreate,
-) -> Response[TemplateOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]:
     """Create rule template
 
      Creates a rule template for a domain. Templates define reusable rule patterns with condition/action
@@ -154,7 +160,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[TemplateOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | TemplateOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -172,7 +178,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: TemplateCreate,
-) -> TemplateOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | TemplateOut | list[ValidationErrorModel] | None:
     """Create rule template
 
      Creates a rule template for a domain. Templates define reusable rule patterns with condition/action
@@ -187,7 +193,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        TemplateOut | list[ValidationErrorModel]
+        PaymentRequiredError | TemplateOut | list[ValidationErrorModel]
     """
 
     return (

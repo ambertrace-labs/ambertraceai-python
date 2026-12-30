@@ -6,6 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.domain_search_out import DomainSearchOut
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import UNSET, Response, Unset
 
@@ -57,11 +58,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> DomainSearchOut | list[ValidationErrorModel] | None:
+) -> DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = DomainSearchOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -81,7 +87,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[DomainSearchOut | list[ValidationErrorModel]]:
+) -> Response[DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -99,7 +105,7 @@ def sync_detailed(
     offset: int | Unset = 0,
     min_entity_count: int | Unset = 0,
     with_entity_count: bool | Unset = False,
-) -> Response[DomainSearchOut | list[ValidationErrorModel]]:
+) -> Response[DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Search domains (typeahead)
 
      Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one page at
@@ -123,7 +129,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[DomainSearchOut | list[ValidationErrorModel]]
+        Response[DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -151,7 +157,7 @@ def sync(
     offset: int | Unset = 0,
     min_entity_count: int | Unset = 0,
     with_entity_count: bool | Unset = False,
-) -> DomainSearchOut | list[ValidationErrorModel] | None:
+) -> DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Search domains (typeahead)
 
      Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one page at
@@ -175,7 +181,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        DomainSearchOut | list[ValidationErrorModel]
+        DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -198,7 +204,7 @@ async def asyncio_detailed(
     offset: int | Unset = 0,
     min_entity_count: int | Unset = 0,
     with_entity_count: bool | Unset = False,
-) -> Response[DomainSearchOut | list[ValidationErrorModel]]:
+) -> Response[DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Search domains (typeahead)
 
      Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one page at
@@ -222,7 +228,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[DomainSearchOut | list[ValidationErrorModel]]
+        Response[DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -248,7 +254,7 @@ async def asyncio(
     offset: int | Unset = 0,
     min_entity_count: int | Unset = 0,
     with_entity_count: bool | Unset = False,
-) -> DomainSearchOut | list[ValidationErrorModel] | None:
+) -> DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Search domains (typeahead)
 
      Lightweight domain lookup for pickers: returns only {id, name, status}, ordered by name, one page at
@@ -272,7 +278,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        DomainSearchOut | list[ValidationErrorModel]
+        DomainSearchOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return (

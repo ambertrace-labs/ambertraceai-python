@@ -6,6 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.access_review_snapshot_out import AccessReviewSnapshotOut
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import UNSET, Response, Unset
 
@@ -35,11 +36,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> AccessReviewSnapshotOut | Any | list[ValidationErrorModel] | None:
+) -> AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = AccessReviewSnapshotOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 403:
         response_403 = cast(Any, None)
@@ -63,7 +69,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[AccessReviewSnapshotOut | Any | list[ValidationErrorModel]]:
+) -> Response[AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -77,7 +83,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 50,
     offset: int | Unset = 0,
-) -> Response[AccessReviewSnapshotOut | Any | list[ValidationErrorModel]]:
+) -> Response[AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel]]:
     """Access-review snapshot (SOC 2 CC6.2/CC6.3)
 
      Returns a point-in-time snapshot of every member in the caller's organisation with their current
@@ -98,7 +104,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[AccessReviewSnapshotOut | Any | list[ValidationErrorModel]]
+        Response[AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -118,7 +124,7 @@ def sync(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 50,
     offset: int | Unset = 0,
-) -> AccessReviewSnapshotOut | Any | list[ValidationErrorModel] | None:
+) -> AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Access-review snapshot (SOC 2 CC6.2/CC6.3)
 
      Returns a point-in-time snapshot of every member in the caller's organisation with their current
@@ -139,7 +145,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        AccessReviewSnapshotOut | Any | list[ValidationErrorModel]
+        AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -154,7 +160,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 50,
     offset: int | Unset = 0,
-) -> Response[AccessReviewSnapshotOut | Any | list[ValidationErrorModel]]:
+) -> Response[AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel]]:
     """Access-review snapshot (SOC 2 CC6.2/CC6.3)
 
      Returns a point-in-time snapshot of every member in the caller's organisation with their current
@@ -175,7 +181,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[AccessReviewSnapshotOut | Any | list[ValidationErrorModel]]
+        Response[AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -193,7 +199,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 50,
     offset: int | Unset = 0,
-) -> AccessReviewSnapshotOut | Any | list[ValidationErrorModel] | None:
+) -> AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Access-review snapshot (SOC 2 CC6.2/CC6.3)
 
      Returns a point-in-time snapshot of every member in the caller's organisation with their current
@@ -214,7 +220,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        AccessReviewSnapshotOut | Any | list[ValidationErrorModel]
+        AccessReviewSnapshotOut | Any | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return (

@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.rule_out import RuleOut
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import UNSET, Response, Unset
@@ -36,11 +37,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> RuleOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | RuleOut | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = RuleOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -60,7 +66,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[RuleOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | RuleOut | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +80,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     include_inactive: bool | Unset = False,
-) -> Response[RuleOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | RuleOut | list[ValidationErrorModel]]:
     """List platform rules
 
      Returns the symbolic rules attached to a platform. By default only active rules (those that
@@ -92,7 +98,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RuleOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | RuleOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -112,7 +118,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     include_inactive: bool | Unset = False,
-) -> RuleOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | RuleOut | list[ValidationErrorModel] | None:
     """List platform rules
 
      Returns the symbolic rules attached to a platform. By default only active rules (those that
@@ -130,7 +136,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RuleOut | list[ValidationErrorModel]
+        PaymentRequiredError | RuleOut | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -145,7 +151,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     include_inactive: bool | Unset = False,
-) -> Response[RuleOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | RuleOut | list[ValidationErrorModel]]:
     """List platform rules
 
      Returns the symbolic rules attached to a platform. By default only active rules (those that
@@ -163,7 +169,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RuleOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | RuleOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -181,7 +187,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     include_inactive: bool | Unset = False,
-) -> RuleOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | RuleOut | list[ValidationErrorModel] | None:
     """List platform rules
 
      Returns the symbolic rules attached to a platform. By default only active rules (those that
@@ -199,7 +205,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RuleOut | list[ValidationErrorModel]
+        PaymentRequiredError | RuleOut | list[ValidationErrorModel]
     """
 
     return (

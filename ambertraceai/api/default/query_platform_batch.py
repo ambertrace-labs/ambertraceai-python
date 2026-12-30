@@ -8,6 +8,7 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.batch_query_request import BatchQueryRequest
 from ...models.batch_query_response import BatchQueryResponse
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import Response
 
@@ -36,11 +37,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> BatchQueryResponse | list[ValidationErrorModel] | None:
+) -> BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = BatchQueryResponse.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -60,7 +66,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[BatchQueryResponse | list[ValidationErrorModel]]:
+) -> Response[BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +80,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: BatchQueryRequest,
-) -> Response[BatchQueryResponse | list[ValidationErrorModel]]:
+) -> Response[BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel]]:
     r"""Run batch neurosymbolic queries
 
      Executes N neurosymbolic queries against a single platform in one call. Each query item is
@@ -104,7 +110,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BatchQueryResponse | list[ValidationErrorModel]]
+        Response[BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -124,7 +130,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: BatchQueryRequest,
-) -> BatchQueryResponse | list[ValidationErrorModel] | None:
+) -> BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel] | None:
     r"""Run batch neurosymbolic queries
 
      Executes N neurosymbolic queries against a single platform in one call. Each query item is
@@ -154,7 +160,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BatchQueryResponse | list[ValidationErrorModel]
+        BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -169,7 +175,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: BatchQueryRequest,
-) -> Response[BatchQueryResponse | list[ValidationErrorModel]]:
+) -> Response[BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel]]:
     r"""Run batch neurosymbolic queries
 
      Executes N neurosymbolic queries against a single platform in one call. Each query item is
@@ -199,7 +205,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[BatchQueryResponse | list[ValidationErrorModel]]
+        Response[BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -217,7 +223,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: BatchQueryRequest,
-) -> BatchQueryResponse | list[ValidationErrorModel] | None:
+) -> BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel] | None:
     r"""Run batch neurosymbolic queries
 
      Executes N neurosymbolic queries against a single platform in one call. Each query item is
@@ -247,7 +253,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        BatchQueryResponse | list[ValidationErrorModel]
+        BatchQueryResponse | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return (

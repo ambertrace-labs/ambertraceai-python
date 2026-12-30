@@ -8,6 +8,7 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.job_list_out import JobListOut
 from ...models.list_jobs_ref_type_type_0 import ListJobsRefTypeType0
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import UNSET, Response, Unset
 
@@ -78,11 +79,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> JobListOut | list[ValidationErrorModel] | None:
+) -> JobListOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = JobListOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -102,7 +108,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[JobListOut | list[ValidationErrorModel]]:
+) -> Response[JobListOut | PaymentRequiredError | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -120,7 +126,7 @@ def sync_detailed(
     type_: None | str | Unset = UNSET,
     since: datetime.datetime | None | Unset = UNSET,
     limit: int | Unset = 20,
-) -> Response[JobListOut | list[ValidationErrorModel]]:
+) -> Response[JobListOut | PaymentRequiredError | list[ValidationErrorModel]]:
     r"""List jobs
 
      Discover the caller's in-flight and recent async jobs (cleaning, platform build, ontology build,
@@ -149,7 +155,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[JobListOut | list[ValidationErrorModel]]
+        Response[JobListOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -177,7 +183,7 @@ def sync(
     type_: None | str | Unset = UNSET,
     since: datetime.datetime | None | Unset = UNSET,
     limit: int | Unset = 20,
-) -> JobListOut | list[ValidationErrorModel] | None:
+) -> JobListOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     r"""List jobs
 
      Discover the caller's in-flight and recent async jobs (cleaning, platform build, ontology build,
@@ -206,7 +212,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        JobListOut | list[ValidationErrorModel]
+        JobListOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -229,7 +235,7 @@ async def asyncio_detailed(
     type_: None | str | Unset = UNSET,
     since: datetime.datetime | None | Unset = UNSET,
     limit: int | Unset = 20,
-) -> Response[JobListOut | list[ValidationErrorModel]]:
+) -> Response[JobListOut | PaymentRequiredError | list[ValidationErrorModel]]:
     r"""List jobs
 
      Discover the caller's in-flight and recent async jobs (cleaning, platform build, ontology build,
@@ -258,7 +264,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[JobListOut | list[ValidationErrorModel]]
+        Response[JobListOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -284,7 +290,7 @@ async def asyncio(
     type_: None | str | Unset = UNSET,
     since: datetime.datetime | None | Unset = UNSET,
     limit: int | Unset = 20,
-) -> JobListOut | list[ValidationErrorModel] | None:
+) -> JobListOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     r"""List jobs
 
      Discover the caller's in-flight and recent async jobs (cleaning, platform build, ontology build,
@@ -313,7 +319,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        JobListOut | list[ValidationErrorModel]
+        JobListOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return (

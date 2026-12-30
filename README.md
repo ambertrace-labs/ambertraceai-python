@@ -992,6 +992,21 @@ This brings the query failure path to parity with
 `agent_policy.authorize_action()`, which already returns structured `rejected_facts`
 / `deciding_rule`.
 
+### `402 payment_required` -- exhausted credit balance
+
+Organisations on prepaid credit receive HTTP 402 from platform-API calls once their
+credit balance reaches zero. Keep a positive balance (top-ups are managed in the web
+app, not the SDK); the call succeeds again after a top-up.
+
+```python
+try:
+    api.platforms.query(platform_id, query="...", facts={...})
+except AmbertraceError as e:
+    if e.status_code == 402 and e.code == "payment_required":
+        # alert the account owner to top up in the web app, then retry
+        ...
+```
+
 ### `build_ontology` precondition errors
 
 `domains.build_ontology` validates the dataset state before queuing the build.
@@ -1027,6 +1042,17 @@ Agent/LLM orientation: [`AGENTS.md`](AGENTS.md)
 ## Changelog
 
 ### Next release
+
+### 2.23.0
+
+- **Best tier (auto) forecasts.** `predictions.symbolic_forecast(..., approach="best")` serves the
+  forecast from the tier with the best holdout score on the config's objective, instead of the
+  standard forecast. The response's
+  `served_tier` names the chosen tier. Omit `approach` for the unchanged default. Also available as
+  "Best tier (auto)" in the Predictions screen. See `examples/90_best_tier_forecast.py`.
+- **Credit balance required (`402`).** Platform-API calls return HTTP `402 payment_required` when your
+  organisation's prepaid credit balance is exhausted — top up to resume. See the Error Handling
+  section for the error shape and a handling example.
 
 ### 2.22.0
 

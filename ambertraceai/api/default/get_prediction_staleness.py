@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.staleness_out import StalenessOut
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import Response
@@ -29,11 +30,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> StalenessOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | StalenessOut | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = StalenessOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -53,7 +59,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[StalenessOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | StalenessOut | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -67,7 +73,7 @@ def sync_detailed(
     cid: int,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[StalenessOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | StalenessOut | list[ValidationErrorModel]]:
     """Check whether training data changed since the active model was trained
 
      Compares a content fingerprint of the datasets a retrain would use now against the fingerprint
@@ -84,7 +90,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[StalenessOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | StalenessOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -104,7 +110,7 @@ def sync(
     cid: int,
     *,
     client: AuthenticatedClient | Client,
-) -> StalenessOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | StalenessOut | list[ValidationErrorModel] | None:
     """Check whether training data changed since the active model was trained
 
      Compares a content fingerprint of the datasets a retrain would use now against the fingerprint
@@ -121,7 +127,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        StalenessOut | list[ValidationErrorModel]
+        PaymentRequiredError | StalenessOut | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -136,7 +142,7 @@ async def asyncio_detailed(
     cid: int,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[StalenessOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | StalenessOut | list[ValidationErrorModel]]:
     """Check whether training data changed since the active model was trained
 
      Compares a content fingerprint of the datasets a retrain would use now against the fingerprint
@@ -153,7 +159,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[StalenessOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | StalenessOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -171,7 +177,7 @@ async def asyncio(
     cid: int,
     *,
     client: AuthenticatedClient | Client,
-) -> StalenessOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | StalenessOut | list[ValidationErrorModel] | None:
     """Check whether training data changed since the active model was trained
 
      Compares a content fingerprint of the datasets a retrain would use now against the fingerprint
@@ -188,7 +194,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        StalenessOut | list[ValidationErrorModel]
+        PaymentRequiredError | StalenessOut | list[ValidationErrorModel]
     """
 
     return (

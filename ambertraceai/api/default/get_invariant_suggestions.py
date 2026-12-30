@@ -7,6 +7,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.obligation_suggestions_out import ObligationSuggestionsOut
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
 from ...types import Response
 
@@ -27,11 +28,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ObligationSuggestionsOut | list[ValidationErrorModel] | None:
+) -> ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = ObligationSuggestionsOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -51,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ObligationSuggestionsOut | list[ValidationErrorModel]]:
+) -> Response[ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -64,7 +70,7 @@ def sync_detailed(
     id: int,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[ObligationSuggestionsOut | list[ValidationErrorModel]]:
+) -> Response[ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Suggest required-invariant obligations
 
      Enumerates candidate ``require`` invariants for this verified platform's active derive rules — one
@@ -83,7 +89,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[ObligationSuggestionsOut | list[ValidationErrorModel]]
+        Response[ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -101,7 +107,7 @@ def sync(
     id: int,
     *,
     client: AuthenticatedClient | Client,
-) -> ObligationSuggestionsOut | list[ValidationErrorModel] | None:
+) -> ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Suggest required-invariant obligations
 
      Enumerates candidate ``require`` invariants for this verified platform's active derive rules — one
@@ -120,7 +126,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        ObligationSuggestionsOut | list[ValidationErrorModel]
+        ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -133,7 +139,7 @@ async def asyncio_detailed(
     id: int,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[ObligationSuggestionsOut | list[ValidationErrorModel]]:
+) -> Response[ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel]]:
     """Suggest required-invariant obligations
 
      Enumerates candidate ``require`` invariants for this verified platform's active derive rules — one
@@ -152,7 +158,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[ObligationSuggestionsOut | list[ValidationErrorModel]]
+        Response[ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -168,7 +174,7 @@ async def asyncio(
     id: int,
     *,
     client: AuthenticatedClient | Client,
-) -> ObligationSuggestionsOut | list[ValidationErrorModel] | None:
+) -> ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Suggest required-invariant obligations
 
      Enumerates candidate ``require`` invariants for this verified platform's active derive rules — one
@@ -187,7 +193,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        ObligationSuggestionsOut | list[ValidationErrorModel]
+        ObligationSuggestionsOut | PaymentRequiredError | list[ValidationErrorModel]
     """
 
     return (

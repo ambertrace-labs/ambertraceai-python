@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.payment_required_error import PaymentRequiredError
 from ...models.platform_out import PlatformOut
 from ...models.platform_update_request import PlatformUpdateRequest
 from ...models.validation_error_model import ValidationErrorModel
@@ -36,11 +37,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> PlatformOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | PlatformOut | list[ValidationErrorModel] | None:
     if response.status_code == 200:
         response_200 = PlatformOut.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 402:
+        response_402 = PaymentRequiredError.from_dict(response.json())
+
+        return response_402
 
     if response.status_code == 422:
         response_422 = []
@@ -60,7 +66,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[PlatformOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | PlatformOut | list[ValidationErrorModel]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +80,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: PlatformUpdateRequest,
-) -> Response[PlatformOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | PlatformOut | list[ValidationErrorModel]]:
     """Update platform verified-profile settings
 
      Updates a platform's verified-profile settings: enable/disable the verified profile, set the
@@ -101,7 +107,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PlatformOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | PlatformOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -121,7 +127,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: PlatformUpdateRequest,
-) -> PlatformOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | PlatformOut | list[ValidationErrorModel] | None:
     """Update platform verified-profile settings
 
      Updates a platform's verified-profile settings: enable/disable the verified profile, set the
@@ -148,7 +154,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PlatformOut | list[ValidationErrorModel]
+        PaymentRequiredError | PlatformOut | list[ValidationErrorModel]
     """
 
     return sync_detailed(
@@ -163,7 +169,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: PlatformUpdateRequest,
-) -> Response[PlatformOut | list[ValidationErrorModel]]:
+) -> Response[PaymentRequiredError | PlatformOut | list[ValidationErrorModel]]:
     """Update platform verified-profile settings
 
      Updates a platform's verified-profile settings: enable/disable the verified profile, set the
@@ -190,7 +196,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PlatformOut | list[ValidationErrorModel]]
+        Response[PaymentRequiredError | PlatformOut | list[ValidationErrorModel]]
     """
 
     kwargs = _get_kwargs(
@@ -208,7 +214,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: PlatformUpdateRequest,
-) -> PlatformOut | list[ValidationErrorModel] | None:
+) -> PaymentRequiredError | PlatformOut | list[ValidationErrorModel] | None:
     """Update platform verified-profile settings
 
      Updates a platform's verified-profile settings: enable/disable the verified profile, set the
@@ -235,7 +241,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PlatformOut | list[ValidationErrorModel]
+        PaymentRequiredError | PlatformOut | list[ValidationErrorModel]
     """
 
     return (
