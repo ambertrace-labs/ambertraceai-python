@@ -1043,6 +1043,12 @@ Agent/LLM orientation: [`AGENTS.md`](AGENTS.md)
 
 ### Next release
 
+- **Read dataset rows beyond the preview cap.** `datasets.read_rows(id, tail=100)` returns the latest N
+  rows of a dataset (including connector-fetched ones), and `offset=`/`rows=` paginate it, up to 10,000
+  rows per call. `datasets.preview()` accepts the same `rows`/`offset`/`tail` arguments (its response now
+  carries `offset`). Reachable through this SDK method or `GET /api/v1/datasets/{id}/preview`. See
+  `examples/91_dataset_read_latest.py`.
+
 ### 2.23.0
 
 - **Best tier (auto) forecasts.** `predictions.symbolic_forecast(..., approach="best")` serves the

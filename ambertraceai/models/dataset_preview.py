@@ -21,11 +21,13 @@ class DatasetPreview:
     """
     Attributes:
         columns (list[DatasetPreviewColumnsItem] | Unset):
+        offset (int | Unset):  Default: 0.
         rows (list[DatasetPreviewRowsItem] | Unset):
         total_rows (int | Unset):  Default: 0.
     """
 
     columns: list[DatasetPreviewColumnsItem] | Unset = UNSET
+    offset: int | Unset = 0
     rows: list[DatasetPreviewRowsItem] | Unset = UNSET
     total_rows: int | Unset = 0
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -37,6 +39,8 @@ class DatasetPreview:
             for columns_item_data in self.columns:
                 columns_item = columns_item_data.to_dict()
                 columns.append(columns_item)
+
+        offset = self.offset
 
         rows: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.rows, Unset):
@@ -52,6 +56,8 @@ class DatasetPreview:
         field_dict.update({})
         if columns is not UNSET:
             field_dict["columns"] = columns
+        if offset is not UNSET:
+            field_dict["offset"] = offset
         if rows is not UNSET:
             field_dict["rows"] = rows
         if total_rows is not UNSET:
@@ -74,6 +80,8 @@ class DatasetPreview:
 
                 columns.append(columns_item)
 
+        offset = d.pop("offset", UNSET)
+
         _rows = d.pop("rows", UNSET)
         rows: list[DatasetPreviewRowsItem] | Unset = UNSET
         if _rows is not UNSET:
@@ -87,6 +95,7 @@ class DatasetPreview:
 
         dataset_preview = cls(
             columns=columns,
+            offset=offset,
             rows=rows,
             total_rows=total_rows,
         )

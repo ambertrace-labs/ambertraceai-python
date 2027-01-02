@@ -1428,8 +1428,45 @@ class DatasetResource(_Resource):
         }
         return self._request("POST", f"/api/v1/datasets/{dataset_id}/derive", json=body)
 
-    def preview(self, dataset_id: int) -> dict:
-        return self._request("GET", f"/api/v1/datasets/{dataset_id}/preview")
+    @staticmethod
+    def _rows_params(rows: int | None, offset: int | None, tail: int | None) -> dict[str, int]:
+        return {k: v for k, v in (("rows", rows), ("offset", offset), ("tail", tail))
+                if v is not None}
+
+    def preview(self, dataset_id: int, *, rows: int | None = None,
+                offset: int | None = None, tail: int | None = None) -> dict:
+        """Read rows of a dataset (preview, paginated export, or read-latest).
+
+        Args:
+            dataset_id: Dataset to read.
+            rows: Page size (server default 50, max 10,000).
+            offset: Rows to skip from the start (default 0).
+            tail: Return the LAST N rows (max 10,000); overrides ``offset``.
+
+        Returns:
+            ``{"columns", "rows", "total_rows", "offset"}``.
+        """
+        return self._request("GET", f"/api/v1/datasets/{dataset_id}/preview",
+                             params=self._rows_params(rows, offset, tail) or None)
+
+    def read_rows(self, dataset_id: int, *, rows: int | None = None,
+                  offset: int | None = None, tail: int | None = None) -> dict:
+        """Read dataset rows client-side: a paginated raw export or the latest N rows.
+
+        Works for connector-fetched datasets (e.g. swap curves) beyond the
+        default preview size. Same endpoint and arguments as ``preview``.
+        See ``examples/91_dataset_read_latest.py``.
+
+        Args:
+            dataset_id: Dataset to read.
+            rows: Page size (max 10,000).
+            offset: Rows to skip from the start.
+            tail: Return the LAST N rows (max 10,000); overrides ``offset``.
+
+        Returns:
+            ``{"columns", "rows", "total_rows", "offset"}``.
+        """
+        return self.preview(dataset_id, rows=rows, offset=offset, tail=tail)
 
     def delete(self, dataset_id: int) -> dict:
         return self._request("DELETE", f"/api/v1/datasets/{dataset_id}")

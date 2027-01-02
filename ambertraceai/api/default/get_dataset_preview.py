@@ -9,18 +9,38 @@ from ...client import AuthenticatedClient, Client
 from ...models.dataset_preview import DatasetPreview
 from ...models.payment_required_error import PaymentRequiredError
 from ...models.validation_error_model import ValidationErrorModel
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     id: int,
+    *,
+    rows: int | Unset = 50,
+    offset: int | Unset = 0,
+    tail: int | None | Unset = UNSET,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["rows"] = rows
+
+    params["offset"] = offset
+
+    json_tail: int | None | Unset
+    if isinstance(tail, Unset):
+        json_tail = UNSET
+    else:
+        json_tail = tail
+    params["tail"] = json_tail
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/v1/datasets/{id}/preview".format(
             id=quote(str(id), safe=""),
         ),
+        "params": params,
     }
 
     return _kwargs
@@ -70,14 +90,25 @@ def sync_detailed(
     id: int,
     *,
     client: AuthenticatedClient | Client,
+    rows: int | Unset = 50,
+    offset: int | Unset = 0,
+    tail: int | None | Unset = UNSET,
 ) -> Response[DatasetPreview | PaymentRequiredError | list[ValidationErrorModel]]:
     """Preview dataset
 
-     Returns the first N rows (default 50, max 200) of a dataset for inspection. The dataset must be in
-    'ingested' or 'ready' status. Use the 'rows' query parameter to control how many rows are returned.
+     Reads rows of a dataset (also the paginated raw export for connector-fetched datasets). The dataset
+    must be in 'ingested' or 'ready' status. Query parameters: 'rows' (page size, default 50, max
+    10000); 'offset' (rows to skip from the start, default 0); 'tail' (return the LAST N rows, max 10000
+    -- the read-latest use case; overrides 'offset'). The response carries 'total_rows' and the 'offset'
+    of the first returned row.
 
     Args:
         id (int): Resource ID
+        rows (int | Unset): Page size (default 50, clamped to 0-10000). Default: 50.
+        offset (int | Unset): Rows to skip from the start (default 0, clamped to >= 0). Default:
+            0.
+        tail (int | None | Unset): Return the LAST N rows (clamped to 0-10000); overrides
+            'offset'.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -89,6 +120,9 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         id=id,
+        rows=rows,
+        offset=offset,
+        tail=tail,
     )
 
     response = client.get_httpx_client().request(
@@ -102,14 +136,25 @@ def sync(
     id: int,
     *,
     client: AuthenticatedClient | Client,
+    rows: int | Unset = 50,
+    offset: int | Unset = 0,
+    tail: int | None | Unset = UNSET,
 ) -> DatasetPreview | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Preview dataset
 
-     Returns the first N rows (default 50, max 200) of a dataset for inspection. The dataset must be in
-    'ingested' or 'ready' status. Use the 'rows' query parameter to control how many rows are returned.
+     Reads rows of a dataset (also the paginated raw export for connector-fetched datasets). The dataset
+    must be in 'ingested' or 'ready' status. Query parameters: 'rows' (page size, default 50, max
+    10000); 'offset' (rows to skip from the start, default 0); 'tail' (return the LAST N rows, max 10000
+    -- the read-latest use case; overrides 'offset'). The response carries 'total_rows' and the 'offset'
+    of the first returned row.
 
     Args:
         id (int): Resource ID
+        rows (int | Unset): Page size (default 50, clamped to 0-10000). Default: 50.
+        offset (int | Unset): Rows to skip from the start (default 0, clamped to >= 0). Default:
+            0.
+        tail (int | None | Unset): Return the LAST N rows (clamped to 0-10000); overrides
+            'offset'.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -122,6 +167,9 @@ def sync(
     return sync_detailed(
         id=id,
         client=client,
+        rows=rows,
+        offset=offset,
+        tail=tail,
     ).parsed
 
 
@@ -129,14 +177,25 @@ async def asyncio_detailed(
     id: int,
     *,
     client: AuthenticatedClient | Client,
+    rows: int | Unset = 50,
+    offset: int | Unset = 0,
+    tail: int | None | Unset = UNSET,
 ) -> Response[DatasetPreview | PaymentRequiredError | list[ValidationErrorModel]]:
     """Preview dataset
 
-     Returns the first N rows (default 50, max 200) of a dataset for inspection. The dataset must be in
-    'ingested' or 'ready' status. Use the 'rows' query parameter to control how many rows are returned.
+     Reads rows of a dataset (also the paginated raw export for connector-fetched datasets). The dataset
+    must be in 'ingested' or 'ready' status. Query parameters: 'rows' (page size, default 50, max
+    10000); 'offset' (rows to skip from the start, default 0); 'tail' (return the LAST N rows, max 10000
+    -- the read-latest use case; overrides 'offset'). The response carries 'total_rows' and the 'offset'
+    of the first returned row.
 
     Args:
         id (int): Resource ID
+        rows (int | Unset): Page size (default 50, clamped to 0-10000). Default: 50.
+        offset (int | Unset): Rows to skip from the start (default 0, clamped to >= 0). Default:
+            0.
+        tail (int | None | Unset): Return the LAST N rows (clamped to 0-10000); overrides
+            'offset'.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -148,6 +207,9 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         id=id,
+        rows=rows,
+        offset=offset,
+        tail=tail,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -159,14 +221,25 @@ async def asyncio(
     id: int,
     *,
     client: AuthenticatedClient | Client,
+    rows: int | Unset = 50,
+    offset: int | Unset = 0,
+    tail: int | None | Unset = UNSET,
 ) -> DatasetPreview | PaymentRequiredError | list[ValidationErrorModel] | None:
     """Preview dataset
 
-     Returns the first N rows (default 50, max 200) of a dataset for inspection. The dataset must be in
-    'ingested' or 'ready' status. Use the 'rows' query parameter to control how many rows are returned.
+     Reads rows of a dataset (also the paginated raw export for connector-fetched datasets). The dataset
+    must be in 'ingested' or 'ready' status. Query parameters: 'rows' (page size, default 50, max
+    10000); 'offset' (rows to skip from the start, default 0); 'tail' (return the LAST N rows, max 10000
+    -- the read-latest use case; overrides 'offset'). The response carries 'total_rows' and the 'offset'
+    of the first returned row.
 
     Args:
         id (int): Resource ID
+        rows (int | Unset): Page size (default 50, clamped to 0-10000). Default: 50.
+        offset (int | Unset): Rows to skip from the start (default 0, clamped to >= 0). Default:
+            0.
+        tail (int | None | Unset): Return the LAST N rows (clamped to 0-10000); overrides
+            'offset'.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -180,5 +253,8 @@ async def asyncio(
         await asyncio_detailed(
             id=id,
             client=client,
+            rows=rows,
+            offset=offset,
+            tail=tail,
         )
     ).parsed

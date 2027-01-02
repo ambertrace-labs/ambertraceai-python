@@ -202,6 +202,7 @@ what-if scenarios.
 | `47_forecast_regime_eval_config.py` | **Eval config for a forecast/regime domain** — `direction="separate"` scores a rule on whether its FIRING predictively separates a forward-looking column; shows the auto-defaulted `calculation` and what each 422 rejection tells you | A generated monthly curve-regime panel (or `--dataset your.csv`) |
 | `48_no_ar_level_direct_forecast.py` | **A forecast with NO last-value anchor** — `autoregressive="none"` (no target-history features) **plus** `feature_config={"target_transform": "none"}` (model the raw level, so there is no `last_value + Δ` reconstruction). Trains both configs side by side to show that `autoregressive="none"` ALONE still anchors on the last value, and that `skill_vs_persistence` is still reported | `data/credit_macro_panel.csv` (bundled, FRED public domain) |
 | `90_best_tier_forecast.py` | Best tier (auto) — `symbolic_forecast(..., approach="best")` serves the forecast from the tier that scores best on the config's objective; `served_tier` names it and `per_tier_skill` shows the scores |
+| `91_dataset_read_latest.py` | Read dataset rows client-side — `datasets.read_rows(id, tail=100)` returns the latest N rows, `offset=`/`rows=` paginate (up to 10,000 per call) past the default preview size | Live swap-curve connector fetch |
 
 These are **classical / symbolic** forecasters — a gradient-boosted model over a broad
 macro panel plus an induced set of readable WHEN→THEN driver rules and a persistence
